@@ -19,7 +19,7 @@ import { withBase } from 'vitepress'
   <img :src="withBase('/rex-app-icon.png')" alt="Rex" />
   <div class="rex-download-info">
     <div class="rex-download-title">Rex for macOS</div>
-    <div class="rex-download-meta">版本 1.0.1 · 需要 macOS 15 或更高版本</div>
+    <div class="rex-download-meta">版本 1.0.2 · 需要 macOS 15 或更高版本</div>
   </div>
   <div class="rex-download-actions">
     <a class="rex-download-btn" href="https://blob.superlogical.com/download/rex-app/stable/latest.dmg">下载</a>
