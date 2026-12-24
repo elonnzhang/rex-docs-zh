@@ -3,8 +3,10 @@
  * Sync upstream Rex documentation from https://www.superlogical.com/rex/docs/
  *
  * Usage:
- *   node scripts/sync-upstream.mjs          # Fetch and update upstream/ and docs/public/
- *   node scripts/sync-upstream.mjs --check  # Compare live upstream SHA-256 hashes vs upstream/manifest.json
+ *   node scripts/sync-upstream.mjs                     # Fetch and update upstream/ and docs/public/ (idempotent)
+ *   node scripts/sync-upstream.mjs --force             # Force rewriting files and manifest.json even if unchanged
+ *   node scripts/sync-upstream.mjs --check             # Compare live upstream snapshots vs local repo (exit 0/1)
+ *   node scripts/sync-upstream.mjs --report <path>     # Write structured JSON change report to <path>
  */
 
 import crypto from 'node:crypto';
@@ -34,10 +36,61 @@ const ASSETS = [
   'rex-icon-windows.png',
 ];
 
-const isCheckMode = process.argv.includes('--check');
+const args = process.argv.slice(2);
+const isCheckMode = args.includes('--check');
+const isForceMode = args.includes('--force');
+const reportArgIdx = args.indexOf('--report');
+const reportPath = reportArgIdx !== -1 ? args[reportArgIdx + 1] : null;
+if (reportArgIdx !== -1 && (!reportPath || reportPath.startsWith('--'))) {
+  throw new Error('Missing file path after --report');
+}
 
 function sha256(content) {
-  return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
+  const hash = crypto.createHash('sha256');
+  if (Buffer.isBuffer(content)) {
+    hash.update(content);
+  } else {
+    hash.update(content, 'utf8');
+  }
+  return hash.digest('hex');
+}
+
+async function readTextIfExists(filePath) {
+  try {
+    return await fs.readFile(filePath, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+async function readBufferIfExists(filePath) {
+  try {
+    return await fs.readFile(filePath);
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+async function pruneEmptyDirs(dir, stopDir) {
+  let current = path.resolve(dir);
+  const stop = path.resolve(stopDir);
+  while (current !== stop && current.startsWith(stop + path.sep)) {
+    let entries;
+    try {
+      entries = await fs.readdir(current);
+    } catch (err) {
+      if (err.code === 'ENOENT') {
+        current = path.dirname(current);
+        continue;
+      }
+      throw err;
+    }
+    if (entries.length > 0) break;
+    await fs.rmdir(current);
+    current = path.dirname(current);
+  }
 }
 
 async function fetchText(url) {
@@ -197,7 +250,38 @@ async function fetchMcpTabs() {
   }
 }
 
+async function writeReportIfRequested(report) {
+  if (!reportPath) return;
+  const resolved = path.resolve(reportPath);
+  await fs.mkdir(path.dirname(resolved), { recursive: true });
+  await fs.writeFile(resolved, JSON.stringify(report, null, 2) + '\n', 'utf8');
+}
+
+function logChanges(report) {
+  console.log('Upstream changes detected:');
+  if (report.pages.added.length) {
+    console.log(`  Added (${report.pages.added.length}): ${report.pages.added.map((p) => p.path).join(', ')}`);
+  }
+  if (report.pages.modified.length) {
+    console.log(`  Modified (${report.pages.modified.length}): ${report.pages.modified.map((p) => p.path).join(', ')}`);
+  }
+  if (report.pages.removed.length) {
+    console.log(`  Removed (${report.pages.removed.length}): ${report.pages.removed.map((p) => p.path).join(', ')}`);
+  }
+  const changedData = [];
+  if (report.dataChanged.llmsTxt) changedData.push('llms.txt');
+  if (report.dataChanged.installData) changedData.push('install-data.json');
+  if (report.dataChanged.mcpTabs) changedData.push('mcp-tabs.json');
+  if (changedData.length) {
+    console.log(`  Data snapshots changed (${changedData.length}): ${changedData.join(', ')}`);
+  }
+  if (report.assetsChanged.length) {
+    console.log(`  Assets changed (${report.assetsChanged.length}): ${report.assetsChanged.join(', ')}`);
+  }
+}
+
 async function main() {
+  const checkedAt = new Date().toISOString();
   console.log(`Fetching index from ${BASE_URL}/llms.txt ...`);
   const llmsTxt = await fetchText(`${BASE_URL}/llms.txt`);
   const pageList = parseLlmsTxt(llmsTxt);
@@ -218,43 +302,149 @@ async function main() {
     };
   });
 
-  if (isCheckMode) {
-    let manifest;
+  // Fetch data snapshots
+  console.log('Fetching SvelteKit __data.json for install tabs...');
+  const installData = await fetchInstallData();
+  const installDataText = JSON.stringify(installData, null, 2) + '\n';
+
+  console.log('Extracting community-mcp tab commands...');
+  const mcpTabs = await fetchMcpTabs();
+  const mcpTabsText = mcpTabs ? JSON.stringify(mcpTabs, null, 2) + '\n' : null;
+
+  // Fetch static icon assets
+  console.log('Fetching official icon assets...');
+  const fetchedAssets = [];
+  for (const asset of ASSETS) {
+    const buf = await fetchBuffer(`${BASE_URL}/${asset}`);
+    fetchedAssets.push({ asset, buf, sha256: sha256(buf) });
+  }
+
+  // Load existing manifest if available
+  let manifest = null;
+  const manifestRaw = await readTextIfExists(MANIFEST_PATH);
+  if (manifestRaw !== null) {
     try {
-      manifest = JSON.parse(await fs.readFile(MANIFEST_PATH, 'utf8'));
+      manifest = JSON.parse(manifestRaw);
     } catch {
-      console.error(`Missing or invalid manifest at ${MANIFEST_PATH}`);
-      process.exit(1);
+      if (isCheckMode) {
+        console.error(`Invalid manifest JSON at ${MANIFEST_PATH}`);
+        process.exit(1);
+      }
+      manifest = null;
     }
+  } else if (isCheckMode) {
+    console.error(`Missing manifest at ${MANIFEST_PATH}`);
+    process.exit(1);
+  }
 
-    const oldMap = new Map(manifest.pages.map((p) => [p.path, p]));
-    const newMap = new Map(fetchedPages.map((p) => [p.path, p]));
+  const oldMap = new Map((manifest?.pages || []).map((p) => [p.path, p]));
+  const newMap = new Map(fetchedPages.map((p) => [p.path, p]));
 
-    const added = [];
-    const modified = [];
-    const removed = [];
+  const added = [];
+  const modified = [];
+  const removed = [];
 
-    for (const [p, entry] of newMap) {
-      if (!oldMap.has(p)) {
-        added.push(p);
-      } else if (oldMap.get(p).sha256 !== entry.sha256) {
-        modified.push(p);
+  for (const [p, entry] of newMap) {
+    const existingDoc = await readTextIfExists(path.join(UPSTREAM_DOCS_DIR, `${p}.md`));
+    if (!oldMap.has(p)) {
+      added.push({
+        path: entry.path,
+        title: entry.title,
+        canonicalUrl: entry.canonicalUrl,
+        lines: entry.lines,
+      });
+    } else {
+      const oldEntry = oldMap.get(p);
+      const localMatches = existingDoc !== null && sha256(existingDoc) === entry.sha256;
+      if (oldEntry.sha256 !== entry.sha256 || !localMatches) {
+        modified.push({
+          path: entry.path,
+          title: entry.title,
+          canonicalUrl: entry.canonicalUrl,
+          oldLines: oldEntry.lines ?? (existingDoc !== null ? existingDoc.split('\n').length : null),
+          newLines: entry.lines,
+        });
       }
     }
-    for (const p of oldMap.keys()) {
-      if (!newMap.has(p)) removed.push(p);
-    }
+  }
 
-    if (added.length === 0 && modified.length === 0 && removed.length === 0) {
-      console.log(`All ${fetchedPages.length} upstream docs are up to date (synced ${manifest.syncedAt}).`);
+  for (const [p, oldEntry] of oldMap) {
+    if (!newMap.has(p)) {
+      removed.push({
+        path: oldEntry.path,
+        title: oldEntry.title,
+        canonicalUrl: oldEntry.canonicalUrl,
+      });
+    }
+  }
+
+  // Compare data snapshots against local disk
+  const existingLlmsTxt = await readTextIfExists(path.join(UPSTREAM_DIR, 'llms.txt'));
+  const existingInstallData = await readTextIfExists(path.join(UPSTREAM_DIR, 'install-data.json'));
+  const existingMcpTabs = await readTextIfExists(path.join(UPSTREAM_DIR, 'mcp-tabs.json'));
+
+  const dataChanged = {
+    llmsTxt: existingLlmsTxt !== llmsTxt,
+    installData: existingInstallData !== installDataText,
+    mcpTabs: mcpTabsText !== null && existingMcpTabs !== mcpTabsText,
+  };
+
+  // Compare static assets against local disk
+  const assetsChanged = [];
+  for (const { asset, sha256: liveHash } of fetchedAssets) {
+    const existingBuf = await readBufferIfExists(path.join(PUBLIC_DIR, asset));
+    if (existingBuf === null || sha256(existingBuf) !== liveHash) {
+      assetsChanged.push(asset);
+    }
+  }
+
+  const hasChanges =
+    added.length > 0 ||
+    modified.length > 0 ||
+    removed.length > 0 ||
+    dataChanged.llmsTxt ||
+    dataChanged.installData ||
+    dataChanged.mcpTabs ||
+    assetsChanged.length > 0;
+
+  const report = {
+    checkedAt,
+    previousSyncedAt: manifest?.syncedAt ?? null,
+    hasChanges,
+    pageCount: fetchedPages.length,
+    pages: {
+      added,
+      modified,
+      removed,
+    },
+    dataChanged,
+    assetsChanged,
+  };
+
+  await writeReportIfRequested(report);
+
+  if (isCheckMode) {
+    if (!hasChanges) {
+      console.log(
+        `All ${fetchedPages.length} upstream docs, data snapshots, and assets are up to date (synced ${manifest?.syncedAt ?? 'unknown'}).`
+      );
       process.exit(0);
     }
-
-    console.log('Upstream changes detected:');
-    if (added.length) console.log(`  Added (${added.length}): ${added.join(', ')}`);
-    if (modified.length) console.log(`  Modified (${modified.length}): ${modified.join(', ')}`);
-    if (removed.length) console.log(`  Removed (${removed.length}): ${removed.join(', ')}`);
+    logChanges(report);
     process.exit(1);
+  }
+
+  if (!hasChanges && !isForceMode) {
+    console.log(
+      `All ${fetchedPages.length} upstream docs, data snapshots, and assets are already up to date.`
+    );
+    process.exit(0);
+  }
+
+  if (hasChanges) {
+    logChanges(report);
+  } else if (isForceMode) {
+    console.log('No upstream changes detected, rewriting files due to --force.');
   }
 
   await fs.mkdir(UPSTREAM_DOCS_DIR, { recursive: true });
@@ -266,39 +456,33 @@ async function main() {
     await fs.mkdir(path.dirname(outFile), { recursive: true });
     await fs.writeFile(outFile, page.markdown, 'utf8');
   }
-  await fs.writeFile(path.join(UPSTREAM_DIR, 'llms.txt'), llmsTxt, 'utf8');
 
-  // Write install-data.json
-  console.log('Fetching SvelteKit __data.json for install tabs...');
-  const installData = await fetchInstallData();
-  await fs.writeFile(
-    path.join(UPSTREAM_DIR, 'install-data.json'),
-    JSON.stringify(installData, null, 2) + '\n',
-    'utf8'
-  );
-
-  // Write mcp-tabs.json
-  console.log('Extracting community-mcp tab commands...');
-  const mcpTabs = await fetchMcpTabs();
-  if (mcpTabs) {
-    await fs.writeFile(
-      path.join(UPSTREAM_DIR, 'mcp-tabs.json'),
-      JSON.stringify(mcpTabs, null, 2) + '\n',
-      'utf8'
-    );
+  // Delete removed markdown files and prune empty parent dirs inside upstream/docs/
+  for (const item of removed) {
+    const removedFile = path.join(UPSTREAM_DOCS_DIR, `${item.path}.md`);
+    try {
+      await fs.unlink(removedFile);
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
+    await pruneEmptyDirs(path.dirname(removedFile), UPSTREAM_DOCS_DIR);
   }
 
-  // Download static icon assets
-  console.log('Downloading official icon assets...');
-  for (const asset of ASSETS) {
-    const buf = await fetchBuffer(`${BASE_URL}/${asset}`);
+  await fs.writeFile(path.join(UPSTREAM_DIR, 'llms.txt'), llmsTxt, 'utf8');
+  await fs.writeFile(path.join(UPSTREAM_DIR, 'install-data.json'), installDataText, 'utf8');
+
+  if (mcpTabsText !== null) {
+    await fs.writeFile(path.join(UPSTREAM_DIR, 'mcp-tabs.json'), mcpTabsText, 'utf8');
+  }
+
+  for (const { asset, buf } of fetchedAssets) {
     await fs.writeFile(path.join(PUBLIC_DIR, asset), buf);
     console.log(`  docs/public/${asset} (${buf.length} bytes)`);
   }
 
-  // Write manifest.json
-  const manifest = {
-    syncedAt: new Date().toISOString(),
+  // Write manifest.json (preserve exact schema expected by scripts/verify-docs.mjs)
+  const newManifest = {
+    syncedAt: checkedAt,
     sourceBaseUrl: BASE_URL,
     pageCount: fetchedPages.length,
     pages: fetchedPages.map(({ path: p, title, url, canonicalUrl, sha256: hash, bytes, lines }) => ({
@@ -311,7 +495,7 @@ async function main() {
       lines,
     })),
   };
-  await fs.writeFile(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  await fs.writeFile(MANIFEST_PATH, JSON.stringify(newManifest, null, 2) + '\n', 'utf8');
   console.log(`Sync complete: ${fetchedPages.length} pages saved to upstream/docs/.`);
 }
 

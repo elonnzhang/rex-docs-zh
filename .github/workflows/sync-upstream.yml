@@ -1,0 +1,210 @@
+name: Sync Upstream Rex Docs
+
+on:
+  schedule:
+    # Every 12 hours: 00:00 and 12:00 UTC (08:00 and 20:00 UTC+8)
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync upstream snapshots and update sync branch
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC_BRANCH: sync/upstream
+        run: |
+          set -euo pipefail
+
+          OPEN_PR_NUMBER="$(gh pr list --base main --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number // ""')"
+          echo "open_pr_number=$OPEN_PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+          HAS_REMOTE_BRANCH=false
+          if git ls-remote --exit-code --heads origin "$SYNC_BRANCH" >/dev/null 2>&1; then
+            git fetch origin "$SYNC_BRANCH"
+            HAS_REMOTE_BRANCH=true
+          fi
+
+          NON_SYNC_FILES=""
+          if [ -n "$OPEN_PR_NUMBER" ] && [ "$HAS_REMOTE_BRANCH" = true ]; then
+            NON_SYNC_FILES="$(git diff --name-only "main...origin/$SYNC_BRANCH" -- ':!upstream' ':!docs/public')"
+          fi
+
+          CHANGED=false
+          APPENDED_TO_WIP=false
+          STATUS_MSG=""
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$NON_SYNC_FILES" ]; then
+            # Translation work is already in progress on the open PR branch:
+            # append new upstream snapshots cleanly without force-pushing.
+            git checkout -B "$SYNC_BRANCH" "origin/$SYNC_BRANCH"
+            node scripts/sync-upstream.mjs --report /tmp/sync-report.json
+            git add -A upstream docs/public
+
+            if git diff --cached --quiet; then
+              STATUS_MSG="Open PR #$OPEN_PR_NUMBER already includes the latest upstream snapshots (translation in progress)."
+            else
+              SYNC_DATE="$(date -u +%Y-%m-%d)"
+              git commit -m "chore(sync): update upstream snapshots ($SYNC_DATE)"
+              git push origin "$SYNC_BRANCH"
+              CHANGED=true
+              APPENDED_TO_WIP=true
+              STATUS_MSG="Appended new upstream snapshot changes onto in-progress PR #$OPEN_PR_NUMBER."
+            fi
+          else
+            # No translation commits on the PR branch (or no open PR):
+            # compare directly against main and update the sync branch cleanly.
+            git checkout -B "$SYNC_BRANCH" main
+            node scripts/sync-upstream.mjs --report /tmp/sync-report.json
+            git add -A upstream docs/public
+
+            if git diff --cached --quiet; then
+              STATUS_MSG="main is already up to date with upstream."
+            elif [ -n "$OPEN_PR_NUMBER" ] && [ "$HAS_REMOTE_BRANCH" = true ] && \
+              git diff --cached --quiet "origin/$SYNC_BRANCH" -- upstream/docs upstream/llms.txt upstream/install-data.json upstream/mcp-tabs.json docs/public; then
+              STATUS_MSG="Open PR #$OPEN_PR_NUMBER already contains the exact same upstream snapshot."
+            else
+              SYNC_DATE="$(date -u +%Y-%m-%d)"
+              git commit -m "chore(sync): sync upstream snapshots ($SYNC_DATE)"
+              if [ "$HAS_REMOTE_BRANCH" = true ]; then
+                git push --force-with-lease origin "$SYNC_BRANCH"
+              else
+                git push origin "$SYNC_BRANCH"
+              fi
+              CHANGED=true
+              STATUS_MSG="Pushed updated upstream snapshots to $SYNC_BRANCH."
+            fi
+          fi
+
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "appended_to_wip=$APPENDED_TO_WIP" >> "$GITHUB_OUTPUT"
+          echo "status_msg=$STATUS_MSG" >> "$GITHUB_OUTPUT"
+          echo "$STATUS_MSG"
+
+          if [ "$CHANGED" = true ]; then
+            node scripts/format-sync-pr.mjs \
+              --report /tmp/sync-report.json \
+              --base main \
+              --branch "$SYNC_BRANCH" \
+              --out /tmp/sync-body.md
+
+            COUNTS="$(node -e "
+              const r = JSON.parse(require('fs').readFileSync('/tmp/sync-report.json', 'utf8'));
+              const a = r.pages.added.length;
+              const m = r.pages.modified.length;
+              const d = r.pages.removed.length;
+              const parts = [];
+              if (a) parts.push('+' + a);
+              if (m) parts.push('~' + m);
+              if (d) parts.push('-' + d);
+              console.log(parts.join(' '));
+            ")"
+            SYNC_DATE="$(date -u +%Y-%m-%d)"
+            if [ -n "$COUNTS" ]; then
+              PR_TITLE="chore(sync): 同步上游 Rex 文档变动 ($SYNC_DATE, $COUNTS)"
+            else
+              PR_TITLE="chore(sync): 同步上游 Rex 文档变动 ($SYNC_DATE)"
+            fi
+            echo "pr_title=$PR_TITLE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update PR (with Issue fallback)
+        id: notify
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYNC_BRANCH: sync/upstream
+          OPEN_PR_NUMBER: ${{ steps.sync.outputs.open_pr_number }}
+          APPENDED_TO_WIP: ${{ steps.sync.outputs.appended_to_wip }}
+          PR_TITLE: ${{ steps.sync.outputs.pr_title }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          RESULT_MSG=""
+          if [ -n "$OPEN_PR_NUMBER" ]; then
+            gh pr edit "$OPEN_PR_NUMBER" --title "$PR_TITLE" --body-file /tmp/sync-body.md
+            if [ "$APPENDED_TO_WIP" = "true" ]; then
+              gh pr comment "$OPEN_PR_NUMBER" \
+                --body "检测到上游有新的文档变动，已以新提交追加到 \`$SYNC_BRANCH\`（保留了已有的翻译提交）。请查看最新 PR 摘要。"
+            fi
+            RESULT_MSG="Updated existing PR #$OPEN_PR_NUMBER"
+          else
+            if PR_URL="$(gh pr create \
+              --base main \
+              --head "$SYNC_BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file /tmp/sync-body.md \
+              --label documentation 2>/tmp/pr-create.err)"; then
+              RESULT_MSG="Created PR: $PR_URL"
+            else
+              echo "::warning::gh pr create failed; falling back to GitHub Issue."
+              cat /tmp/pr-create.err || true
+
+              {
+                echo ""
+                echo "---"
+                echo ""
+                echo "> [!WARNING]"
+                echo "> GitHub Actions 自动创建 PR 失败（通常是因为仓库尚未开启 **Allow GitHub Actions to create and approve pull requests**）。"
+                echo "> - 一键创建 PR：https://github.com/${REPO}/compare/main...${SYNC_BRANCH}?expand=1"
+                echo "> - 启用自动创建 PR：**Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**"
+              } >> /tmp/sync-body.md
+
+              EXISTING_ISSUE="$(gh issue list --state open --search "[Upstream Sync] in:title" --json number --jq '.[0].number // ""')"
+              ISSUE_TITLE="[Upstream Sync] 上游 Rex 文档有变动待同步"
+              if [ -n "$EXISTING_ISSUE" ]; then
+                gh issue edit "$EXISTING_ISSUE" --title "$ISSUE_TITLE" --body-file /tmp/sync-body.md
+                RESULT_MSG="Updated fallback Issue #$EXISTING_ISSUE (enable Actions PR creation in repo settings)."
+              else
+                ISSUE_URL="$(gh issue create \
+                  --title "$ISSUE_TITLE" \
+                  --body-file /tmp/sync-body.md \
+                  --label documentation)"
+                RESULT_MSG="Created fallback Issue: $ISSUE_URL (enable Actions PR creation in repo settings)."
+              fi
+            fi
+          fi
+
+          echo "result_msg=$RESULT_MSG" >> "$GITHUB_OUTPUT"
+          echo "$RESULT_MSG"
+
+      - name: Write step summary
+        if: always()
+        run: |
+          {
+            echo "## Upstream Sync Result"
+            echo ""
+            echo "- Status: ${{ steps.sync.outputs.status_msg || 'Failed before completing sync step' }}"
+            if [ -n "${{ steps.notify.outputs.result_msg }}" ]; then
+              echo "- Action: ${{ steps.notify.outputs.result_msg }}"
+            fi
+            if [ -f /tmp/sync-body.md ]; then
+              echo ""
+              cat /tmp/sync-body.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
