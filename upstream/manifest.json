@@ -1,0 +1,376 @@
+{
+  "syncedAt": "2026-12-24T10:11:01.709Z",
+  "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
+  "pageCount": 41,
+  "pages": [
+    {
+      "path": "what-is-rex",
+      "title": "What's Rex",
+      "url": "https://www.superlogical.com/rex/docs/what-is-rex.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/what-is-rex",
+      "sha256": "c94e4bf150c23e53da55a825cc7deeace2aca544823ded8c0ca5b00dbbdb886a",
+      "bytes": 4440,
+      "lines": 85
+    },
+    {
+      "path": "installation",
+      "title": "Installation",
+      "url": "https://www.superlogical.com/rex/docs/installation.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/installation",
+      "sha256": "7624e65433b51b1cae29654fceeadf2214d3fec6bc9043447395767edcf0df4a",
+      "bytes": 1464,
+      "lines": 34
+    },
+    {
+      "path": "features/session-restore",
+      "title": "Session Restore",
+      "url": "https://www.superlogical.com/rex/docs/features/session-restore.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/features/session-restore",
+      "sha256": "11b1e7e6980cc0a48462e3b126c93dc4317deff5fcd9dc77634fc98de211b657",
+      "bytes": 13269,
+      "lines": 289
+    },
+    {
+      "path": "customize/config",
+      "title": "Configuration File",
+      "url": "https://www.superlogical.com/rex/docs/customize/config.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/config",
+      "sha256": "75f4dcbd8c077805994d2a3e6d89083785cc9cea324bfa676a619a9370603e6f",
+      "bytes": 6439,
+      "lines": 207
+    },
+    {
+      "path": "customize/keyboard-shortcuts",
+      "title": "Keyboard Shortcuts",
+      "url": "https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts",
+      "sha256": "ec8d431d9e8db5c2521d9d7f713d4f978aa8567baa13883f66fd5b2434960714",
+      "bytes": 7469,
+      "lines": 229
+    },
+    {
+      "path": "customize/key-sequences",
+      "title": "Key Sequences",
+      "url": "https://www.superlogical.com/rex/docs/customize/key-sequences.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/key-sequences",
+      "sha256": "948e67da2d2157d5924881bdad5b284dcb33249dd01ddd838e6f91267f555b03",
+      "bytes": 3508,
+      "lines": 103
+    },
+    {
+      "path": "customize/key-modes",
+      "title": "Key Modes",
+      "url": "https://www.superlogical.com/rex/docs/customize/key-modes.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/key-modes",
+      "sha256": "34a6bcda7099e41e4c7aeb310b79f9d2128142c625d4f3bbddb7dcb98f1542c4",
+      "bytes": 4793,
+      "lines": 160
+    },
+    {
+      "path": "customize/resume-rules",
+      "title": "Resume Rules",
+      "url": "https://www.superlogical.com/rex/docs/customize/resume-rules.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/resume-rules",
+      "sha256": "18895fd50d9272a4586168b4f59f6c0c892c4444aebe9211d58f3498678005ee",
+      "bytes": 26038,
+      "lines": 664
+    },
+    {
+      "path": "customize/actions",
+      "title": "Custom Actions",
+      "url": "https://www.superlogical.com/rex/docs/customize/actions.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/actions",
+      "sha256": "6ec9f5f9d60d74c1434c038ff3ea00eb9222d7f27ac9130b439324f20e071f8b",
+      "bytes": 8891,
+      "lines": 268
+    },
+    {
+      "path": "customize/custom-ui",
+      "title": "Custom UI",
+      "url": "https://www.superlogical.com/rex/docs/customize/custom-ui.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/customize/custom-ui",
+      "sha256": "af8d75de5c6cb050fb02920c3a2e28637d9ba6b7c05ef94dd09e5eceaea90b9c",
+      "bytes": 8330,
+      "lines": 247
+    },
+    {
+      "path": "automate/cli",
+      "title": "The CLI",
+      "url": "https://www.superlogical.com/rex/docs/automate/cli.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/cli",
+      "sha256": "849de41abe1c3d0e867141dcd39490ffe06fe33a68a7d7bad3d90801c40c2d30",
+      "bytes": 6428,
+      "lines": 196
+    },
+    {
+      "path": "automate/agent-skill",
+      "title": "Agents",
+      "url": "https://www.superlogical.com/rex/docs/automate/agent-skill.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/agent-skill",
+      "sha256": "0920c0d416efcabf042d541805c5abf562ef6b8141deaaa56865b64ac23c0062",
+      "bytes": 7934,
+      "lines": 189
+    },
+    {
+      "path": "automate/lua-scripts",
+      "title": "Lua Scripts",
+      "url": "https://www.superlogical.com/rex/docs/automate/lua-scripts.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/lua-scripts",
+      "sha256": "52cbe992840077636f928da48176c1bae3b25eed2f9b717f9bbb07867e49c4d7",
+      "bytes": 17032,
+      "lines": 549
+    },
+    {
+      "path": "automate/lua-events",
+      "title": "Lua Events",
+      "url": "https://www.superlogical.com/rex/docs/automate/lua-events.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/lua-events",
+      "sha256": "c82771bcb4ee38a3fe62f39d4b05b3bc2ae8d65da51f3dc268b108ef30a7ba06",
+      "bytes": 6920,
+      "lines": 221
+    },
+    {
+      "path": "automate/shell-scripting",
+      "title": "Shell Scripting",
+      "url": "https://www.superlogical.com/rex/docs/automate/shell-scripting.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/shell-scripting",
+      "sha256": "649b0f72fab6e8045c4ffb1fb2858251758a0a1359b981aa2119f62276f33c37",
+      "bytes": 7405,
+      "lines": 248
+    },
+    {
+      "path": "automate/server-api",
+      "title": "Server API",
+      "url": "https://www.superlogical.com/rex/docs/automate/server-api.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/automate/server-api",
+      "sha256": "418ffcbcd3372b22449717aabdfb5c1c679266364635938dc508eaa709f32536",
+      "bytes": 7139,
+      "lines": 254
+    },
+    {
+      "path": "build/program-status",
+      "title": "Program Status Protocol",
+      "url": "https://www.superlogical.com/rex/docs/build/program-status.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/build/program-status",
+      "sha256": "9b3f32f6e53989c3d0909ce13cda4fb7dc15e29718f5a096281eb3ac4a951829",
+      "bytes": 16582,
+      "lines": 321
+    },
+    {
+      "path": "build/program-resume",
+      "title": "Program Resume Protocol",
+      "url": "https://www.superlogical.com/rex/docs/build/program-resume.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/build/program-resume",
+      "sha256": "bc84790c82877f04d33e20508220f406727c99e130d42681f4c9e8af8705e2d1",
+      "bytes": 41475,
+      "lines": 852
+    },
+    {
+      "path": "linux/installation",
+      "title": "Installing on Linux",
+      "url": "https://www.superlogical.com/rex/docs/linux/installation.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/installation",
+      "sha256": "5e3a36788842423d08a705dd9733d071ce7612ac66d402742ed842e47be88ea0",
+      "bytes": 22830,
+      "lines": 514
+    },
+    {
+      "path": "freebsd/installation",
+      "title": "Installing on FreeBSD",
+      "url": "https://www.superlogical.com/rex/docs/freebsd/installation.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/freebsd/installation",
+      "sha256": "50c5e84f6b277665951f5cc1026023cd37009ae388559664c64def38c45da779",
+      "bytes": 12056,
+      "lines": 236
+    },
+    {
+      "path": "windows/installation",
+      "title": "Installing on Windows",
+      "url": "https://www.superlogical.com/rex/docs/windows/installation.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/windows/installation",
+      "sha256": "a65bad5b35dbabf79fa09eec1b29f599ff10efcf4dcda00e01c70e1d0a5578c1",
+      "bytes": 5355,
+      "lines": 142
+    },
+    {
+      "path": "windows/running",
+      "title": "Running on Windows",
+      "url": "https://www.superlogical.com/rex/docs/windows/running.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/windows/running",
+      "sha256": "ba764eaca503aab17ebc0e7c78d0dc0eb89221b225284989440a8aa3b94032c0",
+      "bytes": 14870,
+      "lines": 351
+    },
+    {
+      "path": "linux/server-modes",
+      "title": "Server Modes",
+      "url": "https://www.superlogical.com/rex/docs/linux/server-modes.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/server-modes",
+      "sha256": "ab2b805ccd481b3aa4839255270d7ceed7eed5c93128027f34bb45c5f588c9fd",
+      "bytes": 11543,
+      "lines": 264
+    },
+    {
+      "path": "linux/shared-server",
+      "title": "Shared Server",
+      "url": "https://www.superlogical.com/rex/docs/linux/shared-server.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/shared-server",
+      "sha256": "6fc9cc07449629283f8b909022c1385a7d82591a327ea458ff5c8cd814917a62",
+      "bytes": 12869,
+      "lines": 370
+    },
+    {
+      "path": "linux/login-server",
+      "title": "Login Server",
+      "url": "https://www.superlogical.com/rex/docs/linux/login-server.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/login-server",
+      "sha256": "c9c745b0fc3ef3f508a563454b677b78ab9f6f3eb07ac8798c21d8b84281ddfe",
+      "bytes": 14307,
+      "lines": 354
+    },
+    {
+      "path": "linux/remote-access",
+      "title": "Remote Access",
+      "url": "https://www.superlogical.com/rex/docs/linux/remote-access.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/remote-access",
+      "sha256": "b9ee38948ef8e179d4d355de2548fa8003c8b5525552ce1724f0c5220c45d9be",
+      "bytes": 16452,
+      "lines": 397
+    },
+    {
+      "path": "server/device-policy",
+      "title": "Device Policy",
+      "url": "https://www.superlogical.com/rex/docs/server/device-policy.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/server/device-policy",
+      "sha256": "00587ee6ef0b253622847f92de9071af845aaa0df0a5159d3b82898dc8b7a98e",
+      "bytes": 15578,
+      "lines": 332
+    },
+    {
+      "path": "linux/upgrading",
+      "title": "Upgrading",
+      "url": "https://www.superlogical.com/rex/docs/linux/upgrading.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/linux/upgrading",
+      "sha256": "c7a63a31eba53e1537ae624241b8063fbff968d25a8ca970caa50ca79858137b",
+      "bytes": 17783,
+      "lines": 390
+    },
+    {
+      "path": "reference/cli",
+      "title": "CLI Commands",
+      "url": "https://www.superlogical.com/rex/docs/reference/cli.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/cli",
+      "sha256": "d9145c18c6cfdc3b6534488ee466e95cb486a7caac8a155512096694c2520e75",
+      "bytes": 108208,
+      "lines": 2056
+    },
+    {
+      "path": "reference/api",
+      "title": "Server API Methods",
+      "url": "https://www.superlogical.com/rex/docs/reference/api.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/api",
+      "sha256": "ffa9b853dc6dec26c9583d8b81184b5eeab301bdc4337c66f6be1ee511ebefbd",
+      "bytes": 134032,
+      "lines": 1892
+    },
+    {
+      "path": "reference/mac-actions",
+      "title": "Mac Actions",
+      "url": "https://www.superlogical.com/rex/docs/reference/mac-actions.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-actions",
+      "sha256": "8b6bfb4888ab3b76f9e3f13794b612b8017e59d64b4b6f872955e56991f54276",
+      "bytes": 87881,
+      "lines": 307
+    },
+    {
+      "path": "reference/mac-settings",
+      "title": "Mac Settings",
+      "url": "https://www.superlogical.com/rex/docs/reference/mac-settings.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-settings",
+      "sha256": "c0baa423bc43aa58983159cd7f750c41c19faf49d2cab3d8c5a1c1b93b198b3c",
+      "bytes": 80833,
+      "lines": 574
+    },
+    {
+      "path": "reference/ios-actions",
+      "title": "iOS Actions",
+      "url": "https://www.superlogical.com/rex/docs/reference/ios-actions.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/ios-actions",
+      "sha256": "74f1a4045df64347d8a2b65f99d3ecdd65e6b04b9c0f53ee7b04b5ccb60a068a",
+      "bytes": 36728,
+      "lines": 182
+    },
+    {
+      "path": "reference/ios-settings",
+      "title": "iOS Settings",
+      "url": "https://www.superlogical.com/rex/docs/reference/ios-settings.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/ios-settings",
+      "sha256": "8feb904ad312f066d1e98d6cd40c91031eb8e9978410a0d5d9c2f414f1814280",
+      "bytes": 22044,
+      "lines": 136
+    },
+    {
+      "path": "reference/lua",
+      "title": "Rex Lua API",
+      "url": "https://www.superlogical.com/rex/docs/reference/lua.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/lua",
+      "sha256": "d4a34fd0fe18641dad1db254db36ee55ec2d3bbde99d8be2989b6049c4d746b1",
+      "bytes": 45230,
+      "lines": 1111
+    },
+    {
+      "path": "reference/events",
+      "title": "Events",
+      "url": "https://www.superlogical.com/rex/docs/reference/events.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/events",
+      "sha256": "24a791de23938a7ab18f83f0cd12f7be6d09e84fbf6050e3018720fba44e2431",
+      "bytes": 9810,
+      "lines": 198
+    },
+    {
+      "path": "security/privacy",
+      "title": "Privacy & Telemetry",
+      "url": "https://www.superlogical.com/rex/docs/security/privacy.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/security/privacy",
+      "sha256": "97470f02c5719392ec3265eea1920ded3d98dc527e88557bcdae735e4c54f761",
+      "bytes": 14378,
+      "lines": 296
+    },
+    {
+      "path": "security/adopt-rex-at-work",
+      "title": "Adopt Rex at Work",
+      "url": "https://www.superlogical.com/rex/docs/security/adopt-rex-at-work.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/security/adopt-rex-at-work",
+      "sha256": "a4e972a6138e36beb288b010cf4b4e319a0a1a95a6d639ae2c116f86a1dd0908",
+      "bytes": 3579,
+      "lines": 49
+    },
+    {
+      "path": "security/post-quantum",
+      "title": "Post-quantum (PQC)",
+      "url": "https://www.superlogical.com/rex/docs/security/post-quantum.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/security/post-quantum",
+      "sha256": "19495074e278d3ca4e41ffc59f7d33eb150fad8ba328c79fbd460ed6978793bc",
+      "bytes": 9641,
+      "lines": 225
+    },
+    {
+      "path": "community/discord",
+      "title": "Discord",
+      "url": "https://www.superlogical.com/rex/docs/community/discord.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/community/discord",
+      "sha256": "e56638de21cee56c2700832cbfb64d7f0399f389944796cbba04ae12e4dc7e36",
+      "bytes": 359,
+      "lines": 14
+    },
+    {
+      "path": "community/community-mcp",
+      "title": "Community MCP",
+      "url": "https://www.superlogical.com/rex/docs/community/community-mcp.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/community/community-mcp",
+      "sha256": "5f2c489365b410e88d48a89d4ca3a60191752aec7d99d27ccfc254d5a50798e5",
+      "bytes": 938,
+      "lines": 24
+    }
+  ]
+}

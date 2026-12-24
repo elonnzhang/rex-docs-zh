@@ -1,0 +1,118 @@
+{
+  "macDownload": {
+    "release": {
+      "version": "1.0.1",
+      "build": 2429,
+      "minimumSystemVersion": "15.0",
+      "filename": "Rex-1.0.1-2429.dmg",
+      "url": "https://blob.superlogical.com/public/rex-app/stable/Rex-1.0.1-2429.dmg",
+      "size": 84228214
+    },
+    "href": "https://blob.superlogical.com/download/rex-app/stable/latest.dmg"
+  },
+  "linuxScript": {
+    "label": "Script",
+    "icon": "script",
+    "code": "curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh",
+    "html": "<span style=\"color:var(--code-function)\">curl</span> <span style=\"color:var(--code-property)\">-fsSL</span> https://pkgs.superlogical.com/rex/install.sh <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sh</span>"
+  },
+  "freebsdScript": {
+    "label": "Script",
+    "icon": "script",
+    "code": "fetch -o - https://pkgs.superlogical.com/rex/install.sh | sh",
+    "html": "<span style=\"color:var(--code-function)\">fetch</span> <span style=\"color:var(--code-property)\">-o</span> - https://pkgs.superlogical.com/rex/install.sh <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sh</span>"
+  },
+  "windowsMethods": [
+    {
+      "label": "WinGet (MSI)",
+      "icon": "windows",
+      "code": "winget source add --name rex --arg https://pkgs.superlogical.com/rex/winget --type Microsoft.Rest --explicit\nwinget install Superlogical.RexServer --source rex --installer-type msi",
+      "html": "<span style=\"color:var(--code-function)\">winget</span> source add <span style=\"color:var(--code-property)\">--name</span> rex <span style=\"color:var(--code-property)\">--arg</span> https://pkgs.superlogical.com/rex/winget <span style=\"color:var(--code-property)\">--type</span> Microsoft.Rest <span style=\"color:var(--code-property)\">--explicit</span>\n<span style=\"color:var(--code-function)\">winget</span> install Superlogical.RexServer <span style=\"color:var(--code-property)\">--source</span> rex <span style=\"color:var(--code-property)\">--installer-type</span> msi"
+    },
+    {
+      "label": "WinGet",
+      "icon": "windows",
+      "code": "winget source add --name rex --arg https://pkgs.superlogical.com/rex/winget --type Microsoft.Rest --explicit\nwinget install Superlogical.RexServer --source rex",
+      "html": "<span style=\"color:var(--code-function)\">winget</span> source add <span style=\"color:var(--code-property)\">--name</span> rex <span style=\"color:var(--code-property)\">--arg</span> https://pkgs.superlogical.com/rex/winget <span style=\"color:var(--code-property)\">--type</span> Microsoft.Rest <span style=\"color:var(--code-property)\">--explicit</span>\n<span style=\"color:var(--code-function)\">winget</span> install Superlogical.RexServer <span style=\"color:var(--code-property)\">--source</span> rex"
+    }
+  ],
+  "windowsAppHref": null,
+  "linuxMethods": [
+    {
+      "label": "Script",
+      "icon": "script",
+      "code": "curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh",
+      "html": "<span style=\"color:var(--code-function)\">curl</span> <span style=\"color:var(--code-property)\">-fsSL</span> https://pkgs.superlogical.com/rex/install.sh <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sh</span>"
+    },
+    {
+      "label": "Debian",
+      "icon": "debian",
+      "code": "sudo apt-get update; sudo apt-get install -y ca-certificates curl &&\nsudo install -d -m 0755 /usr/share/keyrings &&\nsudo curl -fsSL https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg -o /usr/share/keyrings/rex-archive-keyring.gpg &&\nprintf 'Types: deb\\nURIs: https://pkgs.superlogical.com/rex/apt\\nSuites: stable\\nComponents: main\\nSigned-By: /usr/share/keyrings/rex-archive-keyring.gpg\\n' | sudo tee /etc/apt/sources.list.d/rex.sources >/dev/null &&\nprintf '%s\\n' 'Package: rex' 'Pin: origin pkgs.superlogical.com' 'Pin-Priority: 1001' '' 'Package: rex' 'Pin: release *' 'Pin-Priority: -1' | sudo tee /etc/apt/preferences.d/rex >/dev/null &&\nsudo chmod 0644 /usr/share/keyrings/rex-archive-keyring.gpg /etc/apt/sources.list.d/rex.sources /etc/apt/preferences.d/rex &&\nsudo apt-get update && sudo apt-get install --allow-downgrades rex",
+      "html": "<span style=\"color:var(--code-function)\">sudo</span> apt-get update<span style=\"color:var(--code-operator)\">;</span> <span style=\"color:var(--code-function)\">sudo</span> apt-get install <span style=\"color:var(--code-property)\">-y</span> ca-certificates curl <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">sudo</span> install <span style=\"color:var(--code-property)\">-d</span> <span style=\"color:var(--code-property)\">-m</span> <span style=\"color:var(--code-number)\">0755</span> /usr/share/keyrings <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">sudo</span> curl <span style=\"color:var(--code-property)\">-fsSL</span> https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg <span style=\"color:var(--code-property)\">-o</span> /usr/share/keyrings/rex-archive-keyring.gpg <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'Types: deb\\nURIs: https://pkgs.superlogical.com/rex/apt\\nSuites: stable\\nComponents: main\\nSigned-By: /usr/share/keyrings/rex-archive-keyring.gpg\\n'</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> tee /etc/apt/sources.list.d/rex.sources <span style=\"color:var(--code-operator)\">&#62;</span>/dev/null <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'%s\\n'</span> <span style=\"color:var(--code-string)\">'Package: rex'</span> <span style=\"color:var(--code-string)\">'Pin: origin pkgs.superlogical.com'</span> <span style=\"color:var(--code-string)\">'Pin-Priority: 1001'</span> <span style=\"color:var(--code-string)\">''</span> <span style=\"color:var(--code-string)\">'Package: rex'</span> <span style=\"color:var(--code-string)\">'Pin: release *'</span> <span style=\"color:var(--code-string)\">'Pin-Priority: -1'</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> tee /etc/apt/preferences.d/rex <span style=\"color:var(--code-operator)\">&#62;</span>/dev/null <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">sudo</span> chmod <span style=\"color:var(--code-number)\">0644</span> /usr/share/keyrings/rex-archive-keyring.gpg /etc/apt/sources.list.d/rex.sources /etc/apt/preferences.d/rex <span style=\"color:var(--code-operator)\">&#38;&#38;</span>\n<span style=\"color:var(--code-function)\">sudo</span> apt-get update <span style=\"color:var(--code-operator)\">&#38;&#38;</span> <span style=\"color:var(--code-function)\">sudo</span> apt-get install <span style=\"color:var(--code-property)\">--allow-downgrades</span> rex"
+    },
+    {
+      "label": "Fedora",
+      "icon": "fedora",
+      "code": "printf '[rex]\\nname=Rex (stable)\\nbaseurl=https://pkgs.superlogical.com/rex/rpm/stable/$basearch\\nenabled=1\\ngpgcheck=1\\nrepo_gpgcheck=1\\ngpgkey=https://pkgs.superlogical.com/rex/keys/rex.asc\\n' | sudo install -m 0644 /dev/stdin /etc/yum.repos.d/rex.repo\nsudo dnf install rex",
+      "html": "<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'[rex]\\nname=Rex (stable)\\nbaseurl=https://pkgs.superlogical.com/rex/rpm/stable/$basearch\\nenabled=1\\ngpgcheck=1\\nrepo_gpgcheck=1\\ngpgkey=https://pkgs.superlogical.com/rex/keys/rex.asc\\n'</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> install <span style=\"color:var(--code-property)\">-m</span> <span style=\"color:var(--code-number)\">0644</span> /dev/stdin /etc/yum.repos.d/rex.repo\n<span style=\"color:var(--code-function)\">sudo</span> dnf install rex"
+    },
+    {
+      "label": "openSUSE",
+      "icon": "opensuse",
+      "code": "sudo rpm --import https://pkgs.superlogical.com/rex/keys/rex.asc\nprintf '[rex]\\nname=Rex (stable)\\nenabled=1\\nautorefresh=1\\nbaseurl=https://pkgs.superlogical.com/rex/rpm/stable/%s\\ntype=rpm-md\\ngpgcheck=1\\ngpgkey=https://pkgs.superlogical.com/rex/keys/rex.asc\\n' \"$(uname -m)\" | sudo install -m 0644 /dev/stdin /etc/zypp/repos.d/rex.repo\nsudo zypper install rex",
+      "html": "<span style=\"color:var(--code-function)\">sudo</span> rpm <span style=\"color:var(--code-property)\">--import</span> https://pkgs.superlogical.com/rex/keys/rex.asc\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'[rex]\\nname=Rex (stable)\\nenabled=1\\nautorefresh=1\\nbaseurl=https://pkgs.superlogical.com/rex/rpm/stable/%s\\ntype=rpm-md\\ngpgcheck=1\\ngpgkey=https://pkgs.superlogical.com/rex/keys/rex.asc\\n'</span> <span style=\"color:var(--code-string)\">\"</span><span style=\"color:var(--code-operator)\">$(</span><span style=\"color:var(--code-function)\">uname</span><span style=\"color:var(--code-string)\"> </span><span style=\"color:var(--code-property)\">-m</span><span style=\"color:var(--code-operator)\">)</span><span style=\"color:var(--code-string)\">\"</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> install <span style=\"color:var(--code-property)\">-m</span> <span style=\"color:var(--code-number)\">0644</span> /dev/stdin /etc/zypp/repos.d/rex.repo\n<span style=\"color:var(--code-function)\">sudo</span> zypper install rex"
+    },
+    {
+      "label": "Arch Linux",
+      "icon": "arch",
+      "code": "curl -fsSL -o /tmp/rex.asc https://pkgs.superlogical.com/rex/keys/rex.asc\nsudo pacman-key --add /tmp/rex.asc\nsudo pacman-key --lsign-key E28636AC71905C6DDE40C1EDFAA6B80F641307A7\nprintf '[rex]\\nSigLevel = Required DatabaseRequired\\nServer = https://pkgs.superlogical.com/rex/arch/stable/$arch\\n' | sudo install -m 0644 /dev/stdin /etc/pacman.d/rex.conf\ngrep -qxF 'Include = /etc/pacman.d/rex.conf' /etc/pacman.conf || echo 'Include = /etc/pacman.d/rex.conf' | sudo tee -a /etc/pacman.conf >/dev/null\nsudo pacman -Syu rex",
+      "html": "<span style=\"color:var(--code-function)\">curl</span> <span style=\"color:var(--code-property)\">-fsSL</span> <span style=\"color:var(--code-property)\">-o</span> /tmp/rex.asc https://pkgs.superlogical.com/rex/keys/rex.asc\n<span style=\"color:var(--code-function)\">sudo</span> pacman-key <span style=\"color:var(--code-property)\">--add</span> /tmp/rex.asc\n<span style=\"color:var(--code-function)\">sudo</span> pacman-key <span style=\"color:var(--code-property)\">--lsign-key</span> E28636AC71905C6DDE40C1EDFAA6B80F641307A7\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'[rex]\\nSigLevel = Required DatabaseRequired\\nServer = https://pkgs.superlogical.com/rex/arch/stable/$arch\\n'</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> install <span style=\"color:var(--code-property)\">-m</span> <span style=\"color:var(--code-number)\">0644</span> /dev/stdin /etc/pacman.d/rex.conf\n<span style=\"color:var(--code-function)\">grep</span> <span style=\"color:var(--code-property)\">-qxF</span> <span style=\"color:var(--code-string)\">'Include = /etc/pacman.d/rex.conf'</span> /etc/pacman.conf <span style=\"color:var(--code-operator)\">||</span> <span style=\"color:var(--code-function)\">echo</span> <span style=\"color:var(--code-string)\">'Include = /etc/pacman.d/rex.conf'</span> <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sudo</span> tee <span style=\"color:var(--code-property)\">-a</span> /etc/pacman.conf <span style=\"color:var(--code-operator)\">&#62;</span>/dev/null\n<span style=\"color:var(--code-function)\">sudo</span> pacman <span style=\"color:var(--code-property)\">-Syu</span> rex"
+    },
+    {
+      "label": "Alpine",
+      "icon": "alpine",
+      "code": "wget -O /etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub https://pkgs.superlogical.com/rex/keys/hello@superlogical.com-33cd23a8.rsa.pub\necho \"https://pkgs.superlogical.com/rex/apk/stable\" >> /etc/apk/repositories\napk update && apk add rex",
+      "html": "<span style=\"color:var(--code-function)\">wget</span> <span style=\"color:var(--code-property)\">-O</span> /etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub https://pkgs.superlogical.com/rex/keys/hello@superlogical.com-33cd23a8.rsa.pub\n<span style=\"color:var(--code-function)\">echo</span> <span style=\"color:var(--code-string)\">\"https://pkgs.superlogical.com/rex/apk/stable\"</span> <span style=\"color:var(--code-operator)\">&#62;&#62;</span> /etc/apk/repositories\n<span style=\"color:var(--code-function)\">apk</span> update <span style=\"color:var(--code-operator)\">&#38;&#38;</span> <span style=\"color:var(--code-function)\">apk</span> add rex"
+    },
+    {
+      "label": "Nix",
+      "icon": "nix",
+      "code": "nix profile add https://pkgs.superlogical.com/rex/nix/stable.tar.gz",
+      "html": "<span style=\"color:var(--code-function)\">nix</span> profile add https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+    }
+  ],
+  "freebsdMethods": [
+    {
+      "label": "Script",
+      "icon": "script",
+      "code": "fetch -o - https://pkgs.superlogical.com/rex/install.sh | sh",
+      "html": "<span style=\"color:var(--code-function)\">fetch</span> <span style=\"color:var(--code-property)\">-o</span> - https://pkgs.superlogical.com/rex/install.sh <span style=\"color:var(--code-operator)\">|</span> <span style=\"color:var(--code-function)\">sh</span>"
+    },
+    {
+      "label": "pkg",
+      "icon": "freebsd",
+      "code": "umask 022\nfetch -o /tmp/rex.rsa.pub https://pkgs.superlogical.com/rex/keys/hello@superlogical.com-33cd23a8.rsa.pub\nmkdir -p /usr/local/etc/pkg/fingerprints/rex/trusted /usr/local/etc/pkg/fingerprints/rex/revoked\nprintf 'function: \"sha256\"\\nfingerprint: \"%s\"\\n' \"$(sha256 -q /tmp/rex.rsa.pub)\" > /usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8\nmkdir -p /usr/local/etc/pkg/repos\nprintf 'rex: {\\n  url: \"https://pkgs.superlogical.com/rex/freebsd/stable/${ARCH}\",\\n  signature_type: \"fingerprints\",\\n  fingerprints: \"/usr/local/etc/pkg/fingerprints/rex\",\\n  enabled: yes\\n}\\n' > /usr/local/etc/pkg/repos/rex.conf\npkg update -r rex && pkg install -r rex rex",
+      "html": "<span style=\"color:var(--code-function)\">umask</span> <span style=\"color:var(--code-number)\">022</span>\n<span style=\"color:var(--code-function)\">fetch</span> <span style=\"color:var(--code-property)\">-o</span> /tmp/rex.rsa.pub https://pkgs.superlogical.com/rex/keys/hello@superlogical.com-33cd23a8.rsa.pub\n<span style=\"color:var(--code-function)\">mkdir</span> <span style=\"color:var(--code-property)\">-p</span> /usr/local/etc/pkg/fingerprints/rex/trusted /usr/local/etc/pkg/fingerprints/rex/revoked\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'function: \"sha256\"\\nfingerprint: \"%s\"\\n'</span> <span style=\"color:var(--code-string)\">\"</span><span style=\"color:var(--code-operator)\">$(</span><span style=\"color:var(--code-function)\">sha256</span><span style=\"color:var(--code-string)\"> </span><span style=\"color:var(--code-property)\">-q</span><span style=\"color:var(--code-string)\"> /tmp/rex.rsa.pub</span><span style=\"color:var(--code-operator)\">)</span><span style=\"color:var(--code-string)\">\"</span> <span style=\"color:var(--code-operator)\">&#62;</span> /usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8\n<span style=\"color:var(--code-function)\">mkdir</span> <span style=\"color:var(--code-property)\">-p</span> /usr/local/etc/pkg/repos\n<span style=\"color:var(--code-function)\">printf</span> <span style=\"color:var(--code-string)\">'rex: &#123;\\n  url: \"https://pkgs.superlogical.com/rex/freebsd/stable/$&#123;ARCH&#125;\",\\n  signature_type: \"fingerprints\",\\n  fingerprints: \"/usr/local/etc/pkg/fingerprints/rex\",\\n  enabled: yes\\n&#125;\\n'</span> <span style=\"color:var(--code-operator)\">&#62;</span> /usr/local/etc/pkg/repos/rex.conf\n<span style=\"color:var(--code-function)\">pkg</span> update <span style=\"color:var(--code-property)\">-r</span> rex <span style=\"color:var(--code-operator)\">&#38;&#38;</span> <span style=\"color:var(--code-function)\">pkg</span> install <span style=\"color:var(--code-property)\">-r</span> rex rex"
+    }
+  ],
+  "windowsDownload": {
+    "release": {
+      "version": "1.0.1",
+      "url": "https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-windows-amd64.msi",
+      "size": 17100800
+    },
+    "href": "https://blob.superlogical.com/download/rex/stable/fd6318a2a8b1aeb29f554dc25d55aaaa8febbdb0/rex-windows-amd64.msi",
+    "zips": [
+      {
+        "arch": "x86-64",
+        "filename": "rex-windows-amd64.zip",
+        "href": "https://blob.superlogical.com/download/rex/stable/latest/rex-windows-amd64.zip"
+      },
+      {
+        "arch": "ARM64",
+        "filename": "rex-windows-arm64.zip",
+        "href": "https://blob.superlogical.com/download/rex/stable/latest/rex-windows-arm64.zip"
+      }
+    ]
+  }
+}

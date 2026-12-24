@@ -1,0 +1,25 @@
+{
+  "url": "https://www.superlogical.com/rex/community-mcp",
+  "tabs": [
+    {
+      "label": "Claude Code",
+      "icon": "claude",
+      "code": "claude mcp add -s user --transport http superlogical https://www.superlogical.com/rex/community-mcp"
+    },
+    {
+      "label": "Codex",
+      "icon": "codex",
+      "code": "codex mcp add superlogical --url https://www.superlogical.com/rex/community-mcp\ncodex mcp login superlogical"
+    },
+    {
+      "label": "OpenCode",
+      "icon": "opencode",
+      "code": "opencode mcp add superlogical --url https://www.superlogical.com/rex/community-mcp\nopencode mcp auth superlogical"
+    },
+    {
+      "label": "Pi",
+      "icon": "pi",
+      "code": "pi mcp add superlogical --url https://www.superlogical.com/rex/community-mcp\npi mcp login superlogical"
+    }
+  ]
+}
