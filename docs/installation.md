@@ -3,6 +3,10 @@ title: "安装指南"
 canonical_url: https://www.superlogical.com/rex/docs/installation
 ---
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 # 安装指南
 
 **Rex for macOS、iOS 以及 Linux、FreeBSD 和 Windows 服务端已向所有用户开放。Rex for Windows 客户端目前处于内测阶段，面向 Rex Discord 社区成员提供。**
@@ -12,7 +16,7 @@ canonical_url: https://www.superlogical.com/rex/docs/installation
 ## macOS {#macos}
 
 <div class="rex-download-card">
-  <img src="/rex-app-icon.png" alt="Rex" />
+  <img :src="withBase('/rex-app-icon.png')" alt="Rex" />
   <div class="rex-download-info">
     <div class="rex-download-title">Rex for macOS</div>
     <div class="rex-download-meta">版本 1.0.1 · 需要 macOS 15 或更高版本</div>
@@ -25,7 +29,7 @@ canonical_url: https://www.superlogical.com/rex/docs/installation
 ## iOS {#ios}
 
 <div class="rex-download-card">
-  <img src="/rex-app-icon.png" alt="Rex" />
+  <img :src="withBase('/rex-app-icon.png')" alt="Rex" />
   <div class="rex-download-info">
     <div class="rex-download-title">Rex for iPhone and iPad</div>
     <div class="rex-download-meta">需要 iOS 26 或更高版本</div>
@@ -38,13 +42,13 @@ canonical_url: https://www.superlogical.com/rex/docs/installation
 ## Windows {#windows}
 
 <div class="rex-download-card">
-  <img src="/rex-icon-windows.png" alt="Windows" class="windows-icon" />
+  <img :src="withBase('/rex-icon-windows.png')" alt="Windows" class="windows-icon" />
   <div class="rex-download-info">
     <div class="rex-download-title">Rex for Windows</div>
     <div class="rex-download-meta">目前在 Rex Discord 社区内测中</div>
   </div>
   <div class="rex-download-actions">
-    <a class="rex-download-btn-secondary" href="/community/discord">加入 Discord</a>
+    <a class="rex-download-btn-secondary" :href="withBase('/community/discord')">加入 Discord</a>
   </div>
 </div>
 
