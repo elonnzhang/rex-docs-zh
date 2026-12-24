@@ -32,6 +32,9 @@ const ASSETS = [
   'apple-touch-icon.png',
   'rex-app-icon.png',
   'rex-icon-windows.png',
+  'Icon.webp',
+  'Icon@2x.webp',
+  'Icon@3x.webp',
 ];
 
 const isCheckMode = process.argv.includes('--check');

@@ -1,13 +1,7 @@
-import DefaultTheme from 'vitepress/theme'
-import { h } from 'vue'
-import SourceLink from './SourceLink.vue'
-import './custom.css'
+import 'vitepress/dist/client/theme-default/styles/icons.css'
+import './rex.css'
+import RexLayout from './RexLayout.vue'
 
 export default {
-  extends: DefaultTheme,
-  Layout() {
-    return h(DefaultTheme.Layout, null, {
-      'doc-before': () => h(SourceLink),
-    })
-  },
+  Layout: RexLayout,
 }

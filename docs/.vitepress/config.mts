@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { rexDarkTheme, rexLightTheme } from './rex-shiki-themes'
 
 const base = process.env.BASE_URL || '/'
 
@@ -13,14 +14,15 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
-    ['link', { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` }],
-    ['meta', { name: 'theme-color', content: '#10120f' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: `${base}apple-touch-icon.png` }],
+    ['meta', { name: 'theme-color', content: '#f5f5f4', media: '(prefers-color-scheme: light)' }],
+    ['meta', { name: 'theme-color', content: '#10120f', media: '(prefers-color-scheme: dark)' }],
   ],
 
   markdown: {
     theme: {
-      light: 'github-light',
-      dark: 'github-dark',
+      light: rexLightTheme,
+      dark: rexDarkTheme,
     },
     container: {
       tipLabel: '提示',
@@ -29,24 +31,37 @@ export default defineConfig({
       infoLabel: '说明',
       detailsLabel: '详细信息',
     },
+    config(md) {
+      const defaultTableOpen =
+        md.renderer.rules.table_open ||
+        ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+      const defaultTableClose =
+        md.renderer.rules.table_close ||
+        ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
+
+      md.renderer.rules.table_open = (tokens, idx, options, env, self) => {
+        return `<div class="table-panel">${defaultTableOpen(tokens, idx, options, env, self)}`
+      }
+      md.renderer.rules.table_close = (tokens, idx, options, env, self) => {
+        return `${defaultTableClose(tokens, idx, options, env, self)}</div>`
+      }
+    },
   },
 
   themeConfig: {
-    logo: '/rex-app-icon.png',
-    siteTitle: 'Rex 中文文档',
+    logo: '/Icon.webp',
+    siteTitle: 'Rex',
 
     nav: [
-      { text: '文档', link: '/what-is-rex' },
-      { text: '安装', link: '/installation' },
-      { text: '参考手册', link: '/reference/cli' },
       { text: '更新日志', link: 'https://www.superlogical.com/rex/changelog' },
-      { text: '下载 Rex', link: 'https://www.superlogical.com/rex/download' },
-      { text: '英文原版', link: 'https://www.superlogical.com/rex/docs/' },
+      { text: '动态', link: 'https://www.superlogical.com/updates' },
+      { text: '文档', link: '/what-is-rex' },
+      { text: '下载', link: 'https://www.superlogical.com/rex/download' },
     ],
 
     sidebar: [
       {
-        text: '概览',
+        text: '',
         items: [
           { text: '什么是 Rex', link: '/what-is-rex' },
           { text: '安装指南', link: '/installation' },
@@ -138,7 +153,7 @@ export default defineConfig({
       options: {
         translations: {
           button: {
-            buttonText: '搜索文档',
+            buttonText: '搜索',
             buttonAriaLabel: '搜索文档',
           },
           modal: {
