@@ -1,12 +1,12 @@
 {
   "macDownload": {
     "release": {
-      "version": "1.0.1",
-      "build": 2429,
+      "version": "1.0.2",
+      "build": 2522,
       "minimumSystemVersion": "15.0",
-      "filename": "Rex-1.0.1-2429.dmg",
-      "url": "https://blob.superlogical.com/public/rex-app/stable/Rex-1.0.1-2429.dmg",
-      "size": 84228214
+      "filename": "Rex-1.0.2-2522.dmg",
+      "url": "https://blob.superlogical.com/public/rex-app/stable/Rex-1.0.2-2522.dmg",
+      "size": 84800014
     },
     "href": "https://blob.superlogical.com/download/rex-app/stable/latest.dmg"
   },
