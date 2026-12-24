@@ -49,15 +49,24 @@ BASE_URL=/rex-docs-zh/ npm run docs:build
 仓库保留了上游原文快照（`upstream/`）和自动化脚本：
 
 ```sh
-# 检查上游文档是否有新增、修改或删除（无变化退出码为 0，有变化为 1）
+# 检查上游文档、安装/MCP 数据快照及图标是否有新增、修改或删除（无变化退出码为 0，有变化为 1）
 npm run sync:check
 
-# 拉取上游全部 Markdown 文档、安装选项数据、MCP 安装命令与图标资源
+# 拉取上游全部 Markdown 文档、安装选项数据、MCP 安装命令与图标资源（幂等，无变动不改写 manifest.json）
 npm run sync
 
 # 校验中文译文的完整性、结构一致性、Vue 模板安全性及站内链接/锚点
 npm run verify
 ```
+
+### 自动定时同步
+
+仓库包含 [`.github/workflows/sync-upstream.yml`](.github/workflows/sync-upstream.yml)，每 **12 小时**（UTC `00:00` 与 `12:00`，即北京时间 `08:00` 与 `20:00`）自动运行一次，也支持在 Actions 页面通过 `workflow_dispatch` 手动触发：
+
+- 自动检查上游全部 Markdown 文档、`install-data.json`、`mcp-tabs.json`、`llms.txt` 以及 `docs/public/` 图标资源。
+- 若发现变动，仅将最新快照提交到 `sync/upstream` 分支，并自动创建/更新包含变动摘要与翻译清单的 Pull Request，不会在翻译完成前直接修改 `main`；若分支上已有翻译提交，会以普通提交追加而不会强推覆盖。
+- 若仓库尚未开启 Actions 创建 PR 的权限，工作流会自动回退为创建/更新 `[Upstream Sync]` Issue 并附上 Compare 一键提 PR 链接。如需自动创建 PR，请在 **Settings → Actions → General → Workflow permissions** 中勾选 **Allow GitHub Actions to create and approve pull requests**。
+- 当同步 PR 打开后，可直接将 PR 链接发回 Antigravity 会话（或使用 `/swarm`）对照 `upstream/` diff 完成中文翻译、校验与合并。
 
 ## 部署
 
