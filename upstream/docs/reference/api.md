@@ -111,7 +111,7 @@ Perform an action from the configuration file or a block, as this client.
 | Field | Required | Description |
 | --- | --- | --- |
 | `action` | Yes | The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. |
-| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for an action a creator declares. Without it, a block action can ask the person for the arguments it needs. |
+| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. Without it, a block action can ask the person for the arguments it needs. |
 | `origin` |  | What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. |
 | `session_id` |  | The session the action applies to. Required for a block action. A configuration file action may leave it out, and then has no default session. |
 | `block_id` |  | The block the action applies to. Defaults to the session's focused block, unless server is set. Requires session_id. |
@@ -120,9 +120,9 @@ Perform an action from the configuration file or a block, as this client.
 
 `action` decides what runs. A name without a dot, such as `dev_layout`, is an action that the configuration file defines with `rex.action`. A name with a dot, such as `com.superlogical.terminal.reset`, is an action or method of a block, named after its creator. `client.keymap` lists every name in `actions`.
 
-A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. So does an action that has the name of its method, such as `com.superlogical.fs.rename`.
+A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. So does an action without arguments of its own, such as `com.superlogical.fs.rename`.
 
-Any other block action has fixed arguments, so a request that gives it arguments fails with `bad_request`. The same happens for an action whose method takes no arguments, such as `com.superlogical.terminal.reset`.
+If a block action has fixed arguments, a request that gives it others fails with `bad_request`. Use the name of its method instead. A request also fails if it gives arguments to an action whose method takes none, such as `com.superlogical.terminal.reset`.
 
 If a request for a block action leaves out arguments that the action needs, the block can ask the person for them. For example, `com.superlogical.fs.rename` opens a text field for the new name. The reply doesn't wait for the answer. To get an error instead, use `block.method`.
 
@@ -345,9 +345,13 @@ A `client_call_requested` event asks this client to make one call on another ser
 
 A `client_perform_requested` event asks this client to perform one of its own actions for another client's `client.perform` request. Reply the same way. `result` is what the action returned, or `null`.
 
-A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`.
+A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui` or for a block that called `session.prompt`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`.
 
-The server sends a prompt to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`.
+Another `client_prompt_requested` event can arrive while a prompt is open. Show both, keep the new one until the first is closed, or reply to the new one with `error.code` set to `conflict`. If no other app can answer, the script or block is told that the apps are busy. Don't close the open prompt to make room.
+
+A prompt with `block_id` comes from a block, because the person did something in it from this client. No other client receives the prompt. You decide where to show it, such as next to the block, in the block's window, or over the whole app. If you don't show the block, you can reply with `not_supported`.
+
+The server sends a prompt without `block_id` to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`.
 
 A reply that sets both `result` and `error`, or neither, fails with `bad_request`. For a call with no result, send `"result": null`.
 
@@ -987,6 +991,22 @@ If the connection falls more than 8 MiB of events behind, the server closes it r
 
 If the call fails, close the connection and open a new one before you try again. Part of the setup may already have taken effect.
 
+### `session.cancel_prompt`
+
+<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
+
+Only for blocks: close the prompt that the calling block has open.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `session_id` | Yes | The session to act on. |
+
+Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`.
+
+The client receives a `client_prompt_ended` event, and the block's `session.prompt` call returns the reason `cancelled`.
+
+The call returns once the prompt has ended. If the block has no prompt open, the call does nothing.
+
 ### `session.close_layer`
 
 Close a floating layer and every block in it.
@@ -1586,6 +1606,38 @@ A `mode` other than `take` or `request` fails with `bad_request`.
 
 If any ID in `block_ids` isn't a block in the session, the call fails with `bad_request` and changes nothing.
 
+### `session.prompt`
+
+<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
+
+Only for blocks: ask the person using one client a question in their app, and wait for the answer.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `session_id` | Yes | The session to act on. |
+| `client_id` | Yes | The client to ask. It must be an app that is attached to the session and that sent an event or a method call to this block. |
+| `action` |  | The short name of the block's action that asks, such as rename. The client receives the full name. Leave it out if the question does not come from an action. A name that the block's type does not have fails with bad_request. |
+| `timeout_ms` |  | How long to wait for the answer, in milliseconds. Defaults to 300000, which is 5 minutes. A longer time than 3600000, which is one hour, is lowered to one hour. |
+| `prompt` | Yes | The question to ask. It can list at most 2000 items and be at most 512 KiB as JSON. |
+
+Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`.
+
+Only the client that `client_id` names is asked. It receives a `client_prompt_requested` event with the block's `session_id` and `block_id`.
+
+The result has `text` for typed text, `ids` for chosen items, or `reason` if there is no answer. The reasons are `cancelled`, `timeout`, `no_client`, `unsupported`, `busy` and `failed`. With `failed`, `detail` says what went wrong.
+
+The client must be connected and attached to the session, and must have sent this block an event or a method call. Otherwise the reason is `no_client`. If the client isn't an app, or is too old to show prompts, the reason is `unsupported`.
+
+`busy` means that the client is already showing another prompt. The server doesn't ask again, but the block can.
+
+`action` is the short name of one of the block's actions. The client receives the full name, as `client.keymap` lists it. A name that the block's type doesn't have fails with `bad_request`.
+
+The call returns when the person answers, which can take minutes. `timeout_ms` defaults to 300000, which is 5 minutes. A longer timeout than one hour is lowered to one hour.
+
+A block can have one prompt open at a time. A second call fails with `conflict`, and the open prompt stays open.
+
+The prompt ends if the block closes, its window moves to another session, or the client detaches from the session.
+
 ### `session.raise_layer`
 
 Move a floating layer to the front, or just above another floating layer.
@@ -1762,7 +1814,7 @@ The session the window leaves sends `window_closed` and a `block_closed` for eac
 
 Streams opened on the window's blocks through the session it left end. Open them again through the destination session.
 
-The calling client becomes the owner of the blocks if it is attached to the destination session. Otherwise they have no owner until a client claims them.
+The calling client becomes the owner of the blocks if it is attached to the destination session, which sends a `block_owner_changed` with `reason` set to `move` for each. Otherwise they have no owner until a client claims them.
 
 A program already running in a terminal keeps the `REX_SESSION` value it started with, which names the session the window left.
 
