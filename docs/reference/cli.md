@@ -137,7 +137,7 @@ rex split -- htop
 
 - 由客户端提供的操作。这类操作名称包含点号。使用 `-C` 选项（或 `REX_CLIENT`）指定目标客户端。
 
-- 区块操作或方法。这类名称以区块创建器的名称开头，例如 `com.superlogical.terminal.reset`。运行 `rex actions` 可列出它们。
+- 区块操作或方法。这类名称以区块创建器的名称开头，例如 `com.superlogical.terminal.reset`。运行 `rex actions` 可列出它们。如果在运行操作时未提供所需的参数，区块可能会在其窗格中向你询问。
 
 - 通过提供路径运行 Lua 脚本（或使用 `-` 从 stdin 读取脚本，或使用 `-e` 直接传入代码）。
 

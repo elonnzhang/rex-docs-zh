@@ -111,7 +111,7 @@ Perform an action from the configuration file or a block, as this client.
 | Field | Required | Description |
 | --- | --- | --- |
 | `action` | Yes | The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. |
-| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for an action a creator declares. |
+| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for an action a creator declares. Without it, a block action can ask the person for the arguments it needs. |
 | `origin` |  | What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. |
 | `session_id` |  | The session the action applies to. Required for a block action. A configuration file action may leave it out, and then has no default session. |
 | `block_id` |  | The block the action applies to. Defaults to the session's focused block, unless server is set. Requires session_id. |
@@ -120,7 +120,11 @@ Perform an action from the configuration file or a block, as this client.
 
 `action` decides what runs. A name without a dot, such as `dev_layout`, is an action that the configuration file defines with `rex.action`. A name with a dot, such as `com.superlogical.terminal.reset`, is an action or method of a block, named after its creator. `client.keymap` lists every name in `actions`.
 
-A block action, such as `com.superlogical.terminal.reset`, has fixed arguments, so a request for one with `args` fails with `bad_request`. A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`.
+A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. So does an action that has the name of its method, such as `com.superlogical.fs.rename`.
+
+Any other block action has fixed arguments, so a request that gives it arguments fails with `bad_request`. The same happens for an action whose method takes no arguments, such as `com.superlogical.terminal.reset`.
+
+If a request for a block action leaves out arguments that the action needs, the block can ask the person for them. For example, `com.superlogical.fs.rename` opens a text field for the new name. The reply doesn't wait for the answer. To get an error instead, use `block.method`.
 
 If `args` isn't an object, the call fails with `bad_request`. `null` counts as leaving it out.
 
