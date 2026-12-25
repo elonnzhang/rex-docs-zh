@@ -111,7 +111,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | 字段 | 必填 | 描述 |
 | --- | --- | --- |
 | `action` | 是 | 操作的完整名称，例如 `dev_layout` 或 `com.superlogical.terminal.reset`。`client.keymap` 会列出这些名称。 |
-| `args` |  | 操作的参数，为 JSON 对象。无参数时请省略，对于创建器声明的操作也必须省略。 |
+| `args` |  | 操作的参数，为 JSON 对象。无参数时请省略，对于创建器声明的操作也必须省略。省略时，区块操作可以向用户询问所需的参数。 |
 | `origin` |  | 触发该请求的来源：`key`、`palette` 或 `api`（默认）。操作通过 `ctx.origin` 读取它。其他值视为 `api`，但传入 `script` 会导致调用失败并返回 `bad_request`。 |
 | `session_id` |  | 该操作作用的会话。对于区块操作为必填项。配置文件操作可省略，此时没有默认会话。 |
 | `block_id` |  | 该操作作用的区块。除非设置了 `server`，否则默认为该会话当前聚焦的区块。需要同时传入 `session_id`。 |
@@ -120,7 +120,11 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 `action` 决定要运行的内容。不含点号的名称（例如 `dev_layout`）是配置文件通过 `rex.action` 定义的操作；包含点号的名称（例如 `com.superlogical.terminal.reset`）是区块的操作或方法，以其创建器命名。`client.keymap` 会在 `actions` 中列出所有名称。
 
-区块操作（例如 `com.superlogical.terminal.reset`）具有固定参数，因此若对其传入 `args`，调用会失败并返回 `bad_request`。区块方法（例如 `com.superlogical.terminal.write`）则从 `args` 获取参数。
+区块方法（例如 `com.superlogical.terminal.write`）从 `args` 获取参数；与其方法同名的操作（例如 `com.superlogical.fs.rename`）也是如此。
+
+其他任何区块操作都具有固定参数，因此若对其传入参数，调用会失败并返回 `bad_request`。方法不接受参数的操作（例如 `com.superlogical.terminal.reset`）同样如此。
+
+如果区块操作请求省略了该操作所需的参数，区块可以向用户询问这些参数。例如，`com.superlogical.fs.rename` 会打开一个文本输入框用于输入新名称。回复不会等待用户输入。如果希望改为返回错误，请使用 `block.method`。
 
 如果 `args` 不是对象，调用会失败并返回 `bad_request`。`null` 等价于省略。
 

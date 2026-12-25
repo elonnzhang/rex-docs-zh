@@ -137,7 +137,7 @@ You can run
 
 - an action provided by a client. These will contain a dot. Use the `-C` flag (or   REX_CLIENT) to target the specific client.
 
-- a block action or method. These will start with a block creator's name such as   com.superlogical.terminal.reset. Run "rex actions" to list them.
+- a block action or method. These will start with a block creator's name such as   com.superlogical.terminal.reset. Run "rex actions" to list them. If you run   an action without the arguments it needs, the block may ask for them in its   pane.
 
 - a lua script by providing its path. (Or use - to read the script from stdin,   or `-e` to provide code directly.)
 
