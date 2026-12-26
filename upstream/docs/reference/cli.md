@@ -834,7 +834,15 @@ List the blocks of a session, including blocks that are in no window.
 
 Inspect a block.
 
-Show the details of a block, including the methods it has.
+Show the details of a block, including its actions and methods.
+
+An action is something you can do in the block. The list of actions has these columns:
+
+  ACTION  the title of the action, grouped by category   KEYS    the keys that perform it, including the changes in your init.lua   NAME    the name to use with rex.bind and `rex do`, followed by the           arguments that the key passes, if any   STATE   "on" for a setting that is on, the reason if the action is           disabled, or "does not apply now"
+
+Rex leaves out the STATE column if there is nothing to show in it. Some blocks, such as terminals, do not report a state.
+
+To call one of the methods, use `rex block call`.
 
 If BLOCK is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window.
 
@@ -1230,6 +1238,10 @@ List the actions that a client or the server offers.
 
 With `-C` or REX_CLIENT, this lists the actions that client offers, as it most recently reported them to the server. Otherwise it lists the actions the server offers: those that init.lua defines with rex.action, followed by those of every block type. A key binding can name any action in either list.
 
+The KEYS column lists the keys that perform each action, including the changes in your init.lua. If a key passes arguments, they come after the key. The keys of a block's action work only while a block of that type has focus.
+
+There is no KEYS column with `-C`, because the server does not report which keys a client uses. To see the keys that init.lua binds, use `rex keymap`.
+
 The ARGS column lists each action's arguments. An argument followed by ? is optional.
 
 | Flag | Description |
@@ -1474,15 +1486,15 @@ Start your server at boot and keep it running.
 
 Install a Rex server, locally or remotely.
 
-For local installations, this is only supported on Linux with systemd and Windows systems today. For remote installations, this is only supported when targeting Linux with systemd. On other systems, please refer to the  documented installation instructions:  https://www.superlogical.com/rex/docs/installation
+For local installations, this is only supported on Linux with systemd and Windows systems today. For remote installations, this is only supported when targeting Linux with systemd. On other systems, please refer to the documented installation instructions: https://www.superlogical.com/rex/docs/installation
 
-On Linux, this enables the the rex.socket unit and account lingering (if  possible), so that Rex starts up automatically on system boot. Root isn't required. If you pass `--user`, the server starts only when you log in and stops when you log out (instead of at boot).
+On Linux, this enables the rex.socket unit and account lingering (if possible), so that Rex starts up automatically on system boot. Root isn't required. If you pass `--user`, the server starts only when you log in and stops when you log out (instead of at boot).
 
 On Windows, this creates a Windows Service that runs the server as your account, starting at boot. This requires administrator rights. The command will ask for your Windows password. This is stored with the service, not with Rex. If you pass `--user`, no administrator rights are required and the server starts on account login via a user registry key.
 
 Running this command multiple times is safe (it may overwrite your prior configuration if you are changing it). Running this command after you've ran the package installer is also safe.
 
-With an ssh:// endpoint, the command sets up a server remotely. Each command that is run is output first with confirmation required. Pass `--yes` to  automate the whole thing.
+With an ssh:// endpoint, the command sets up a server remotely. Each command that is run is output first with confirmation required. Pass `--yes` to automate the whole thing.
 
 | Flag | Description |
 | --- | --- |
@@ -1881,7 +1893,7 @@ Set up agents such as Claude Code and Codex to use Rex.
 
 This installs two things into each agent: a skill to teach an agent how to use Rex, and a hook (if the agent supports it), to tell the agent at the start of each session the context of its Rex environment.
 
-Both get their behavior and content from the rex CLI, so updating Rex  automatically updates the skill in most cases.
+Both get their behavior and content from the rex CLI, so updating Rex automatically updates the skill in most cases.
 
 All the subcommands are idempotent, or safe to run multiple times.
 
