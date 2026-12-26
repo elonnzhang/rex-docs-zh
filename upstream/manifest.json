@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-25T18:22:42.428Z",
+  "syncedAt": "2026-12-26T04:45:10.564Z",
   "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
   "pageCount": 41,
   "pages": [
@@ -269,8 +269,8 @@
       "title": "Server API Methods",
       "url": "https://www.superlogical.com/rex/docs/reference/api.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/api",
-      "sha256": "5539eaecfeea064a993aa162e899f03c8e6b8a77fa10c37efc2b44d57ba52277",
-      "bytes": 138447,
+      "sha256": "49ba3a7f9e8a9635a276cd91d00f12a2ec9fed6415dd187a4bcbf9a2981b2977",
+      "bytes": 138464,
       "lines": 1948
     },
     {
