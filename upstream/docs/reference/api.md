@@ -111,7 +111,7 @@ Perform an action from the configuration file or a block, as this client.
 | Field | Required | Description |
 | --- | --- | --- |
 | `action` | Yes | The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. |
-| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. Without it, a block action can ask the person for the arguments it needs. |
+| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. If arguments that a block action needs are missing, the block can ask the person for them. |
 | `origin` |  | What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. |
 | `session_id` |  | The session the action applies to. Required for a block action. A configuration file action may leave it out, and then has no default session. |
 | `block_id` |  | The block the action applies to. Defaults to the session's focused block, unless server is set. Requires session_id. |
