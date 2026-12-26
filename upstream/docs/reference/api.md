@@ -111,7 +111,7 @@ Perform an action from the configuration file or a block, as this client.
 | Field | Required | Description |
 | --- | --- | --- |
 | `action` | Yes | The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. |
-| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. Without it, a block action can ask the person for the arguments it needs. |
+| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. If arguments that a block action needs are missing, the block can ask the person for them. |
 | `origin` |  | What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. |
 | `session_id` |  | The session the action applies to. Required for a block action. A configuration file action may leave it out, and then has no default session. |
 | `block_id` |  | The block the action applies to. Defaults to the session's focused block, unless server is set. Requires session_id. |
@@ -596,6 +596,30 @@ If the file no longer exists, the reload removes the bindings, actions, and host
 After the load, every connected client receives a `keymap_changed` event with the new `generation` and `hash`. If the load starts, restarts, or stops any plugins, the event can take a few seconds. A client can keep its keymap if its last `client.keymap` result has the same `hash` and came from the same server process, that is, the same `instance_id`.
 
 If the reload changes the host list, such as by adding or removing a `rex.host` declaration, every connected client also receives a `hosts_changed` event.
+
+The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
+
+### `server.diagnostics`
+
+<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
+
+Report the resources that the server uses, such as memory, and how many sessions, blocks and clients it has.
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `include` |  | Extra sections to collect: terminals, malloc, sessions, clients, goroutines, runtime_metrics. Unknown names are ignored. |
+| `top` |  | The maximum number of entries in each list. 0 means 20, and a value above 100 counts as 100. |
+| `collect` |  | Collect garbage and release free memory before measuring. |
+
+Only a caller that is connected through the server's Unix socket or named pipe and runs as the same user as the server may call it. Every other caller gets an error with status 403.
+
+Without arguments, the answer is small and cheap to collect on a server of any size. Each section that `include` lists takes more work. To collect `terminals`, the server pauses the output of each terminal for a moment, one terminal at a time. It does not wake suspended terminals.
+
+A missing member is unknown, unless its description says that it is left out when it is 0. A section that you asked for is missing if the server does not know it or cannot supply it.
+
+To see how much memory the server uses, read `process.memory_bytes`. Platforms measure it in different ways, so compare two values only if they have the same `memory_kind`.
+
+To compare two measurements, set `collect` to true for both. The server then collects garbage and releases free memory first. Otherwise, the numbers include garbage that has not been collected yet.
 
 The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
 
