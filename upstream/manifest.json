@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-25T18:22:42.428Z",
+  "syncedAt": "2026-12-26T17:22:55.034Z",
   "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
   "pageCount": 41,
   "pages": [
@@ -260,18 +260,18 @@
       "title": "CLI Commands",
       "url": "https://www.superlogical.com/rex/docs/reference/cli.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/cli",
-      "sha256": "eaafab46cdae9c8f6e609e1820fd4afc42029370e5e76eba7a203a320046a13e",
-      "bytes": 109304,
-      "lines": 2068
+      "sha256": "fb9280f3af363acc2644682aa56cf3e65afbf0c300464eac64ee2a354131b153",
+      "bytes": 109542,
+      "lines": 2069
     },
     {
       "path": "reference/api",
       "title": "Server API Methods",
       "url": "https://www.superlogical.com/rex/docs/reference/api.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/api",
-      "sha256": "5539eaecfeea064a993aa162e899f03c8e6b8a77fa10c37efc2b44d57ba52277",
-      "bytes": 138447,
-      "lines": 1948
+      "sha256": "1a2db0e79160788fc7d7f12faaff56c2da0a3e01a24737feb69babbb2728a0f1",
+      "bytes": 140259,
+      "lines": 1972
     },
     {
       "path": "reference/mac-actions",

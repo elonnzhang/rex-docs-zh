@@ -1346,6 +1346,7 @@ rex actions --json
 | 选项 | 说明 |
 | --- | --- |
 | `--json` | 以 JSON 格式输出服务端信息。 |
+| `--diagnostics` <span class="row-tags"><span class="api-tag channel">[Snapshot](/linux/installation#channels)</span></span> | 同时显示服务端的内存、队列以及区块和客户端数量。 |
 
 ### `rex server device-policy`
 

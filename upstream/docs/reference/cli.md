@@ -1345,6 +1345,7 @@ Show server status.
 | Flag | Description |
 | --- | --- |
 | `--json` | Output server information as JSON. |
+| `--diagnostics` <span class="row-tags"><span class="api-tag channel">[Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels)</span></span> | Also show the server's memory, queues, and block and client counts. |
 
 ### `rex server device-policy`
 
