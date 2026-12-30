@@ -1951,11 +1951,13 @@ Only files and hooks that Rex installed are removed, including older copies of t
 | `--dry-run` | Report what would change without changing anything. |
 | `--json` | Print the result as JSON. |
 
-### `rex skill show`
+### `rex skill show [AREA]`
 
 Print the guide that Rex's skill gives agents.
 
 An agent with the skill installed reads the guide through the skill. An agent without it can run this command to read the same guide.
+
+Pass an area, such as hosts, to print only that part of the guide. The areas are run, blocks, clients, hosts, forward, files, api and events.
 
 ### `rex microphone`
 
