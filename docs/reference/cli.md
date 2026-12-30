@@ -1952,11 +1952,13 @@ skill 会安装到每个智能体的 skill 目录。部分智能体共用同一�
 | `--dry-run` | 报告将会进行的更改，但不实际修改任何内容。 |
 | `--json` | 以 JSON 格式打印结果。 |
 
-### `rex skill show`
+### `rex skill show [AREA]`
 
 打印 Rex skill 提供给智能体的指南。
 
 已安装该 skill 的智能体会通过 skill 阅读此指南。未安装它的智能体可以运行此命令阅读相同指南。
+
+传入一个领域（如 `hosts`），仅打印指南中对应的部分。可选领域包括 `run`、`blocks`、`clients`、`hosts`、`forward`、`files`、`api` 和 `events`。
 
 ### `rex microphone`
 
