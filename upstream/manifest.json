@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-26T17:22:55.034Z",
+  "syncedAt": "2026-12-30T00:10:05.938Z",
   "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
   "pageCount": 41,
   "pages": [
@@ -260,9 +260,9 @@
       "title": "CLI Commands",
       "url": "https://www.superlogical.com/rex/docs/reference/cli.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/cli",
-      "sha256": "fb9280f3af363acc2644682aa56cf3e65afbf0c300464eac64ee2a354131b153",
-      "bytes": 109542,
-      "lines": 2069
+      "sha256": "a353854866be737382fd363622c9796f050dfe183ac4a0e95490137af99b0feb",
+      "bytes": 109692,
+      "lines": 2071
     },
     {
       "path": "reference/api",
