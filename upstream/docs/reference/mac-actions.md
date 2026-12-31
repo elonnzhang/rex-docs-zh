@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/mac-actions
 
 # Mac Actions
 
-This page lists every action in the Rex for Mac command palette. Use the name to [bind a key](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts.md) or to run it with `rex do`. Anything tagged [Bleeding Edge](https://www.superlogical.com/rex/docs/reference/mac-settings.md#setting-app-version-update-channel) is on that update channel and not yet in Preview.
+This page lists every action in the Rex for Mac command palette. Use the name to [bind a key](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts.md) or to run it with `rex do`.
 
 An action that takes arguments lists them in its row. Pass them in a table when you bind a key:
 

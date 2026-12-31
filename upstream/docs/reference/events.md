@@ -62,8 +62,8 @@ against, or for every session with `--all`.
 | `window_closed` | A window is closed. | `window_id` |
 | `window_label_changed` | A window is renamed. | `window_id`, `label` |
 | `active_window_changed` | A different window becomes the active one. | `window_id` |
-| `block_created` | A block is created. | `block_id`, `creator_name`, `flavor`, `label` |
-| `block_closed` | A block is closed. | `block_id`, `creator_name`, `flavor`, `label`, `reason` |
+| `block_created` | A block is created. | `block_id`  |
+| `block_closed` | A block is closed. | `block_id`  |
 | `block_owner_changed` | A block's owner changes. | `block_id`, `owner`, `previous`, `reason` |
 | `session_label_changed` | The session is renamed. | `label` |
 | `session_view_changed` | The session's layout changes in any way. | `revision` |
@@ -75,13 +75,6 @@ against, or for every session with `--all`.
 `session_view_changed` follows almost every other event in this table, because
 most of them change the layout. Handle it to react to any structural change,
 and call `rex.session.view` to get the new layout.
-
-In `block_closed`, `label` is the label the block had when it closed. `reason`
-is `request` when a client closed the block, its layer, or its window, `exit`
-when the block closed itself, as a terminal does when its program exits, and
-`session` when the session was destroyed or the server stopped. Newer servers
-may add more, so treat one you don't know as `request`. An older server sends
-only `block_id` in both events.
 
 In `block_owner_changed`, `owner` and `previous` are client IDs, and either is
 absent when there is no owner. `reason` is `create`, `take`, `request`,

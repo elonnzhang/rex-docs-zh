@@ -44,7 +44,7 @@ $ rex skill setup
 Claude Code
   skill  created      ~/.claude/skills/rex
 
-Codex, OpenCode, Pi, Antigravity CLI
+Codex, OpenCode, Pi
   skill  created      ~/.agents/skills/rex
 
 ...
@@ -60,10 +60,6 @@ This installs two things:
 - A **hook** tells the agent, at the start of each session, that it is
   running in Rex and which session and terminal it is in, so it doesn't
   spend time or tokens finding out.
-
-Antigravity CLI's hook doesn't name the terminal, because Antigravity CLI
-doesn't run it again when you resume a conversation, perhaps in another pane.
-It tells the agent to read `REX_BLOCK` from its shell instead.
 
 Rex adds its hook to the agent's settings file and leaves the rest of the
 file as it was. Running setup again reports what is already current as
@@ -101,7 +97,6 @@ Some agents won't run a new hook until you allow it:
 | Codex | `codex` | `~/.agents/skills/rex` | `~/.codex/hooks.json` |
 | OpenCode | `opencode` | `~/.agents/skills/rex` | Not supported |
 | Pi | `pi` | `~/.agents/skills/rex` | Not supported |
-| Antigravity CLI | `agy` | `~/.agents/skills/rex` | `~/.gemini/config/hooks.json` |
 
 Rex follows the environment variables that move an agent's directory, such
 as `CLAUDE_CONFIG_DIR` and `CODEX_HOME`.
@@ -182,7 +177,4 @@ Run "rex skill setup" to install or update the skill.
 If an agent doesn't seem to know it's in Rex, check that its session started
 after `rex skill setup` ran, since the hook only runs when a session starts.
 In Codex, check that the hook is approved with `/hooks`. In Claude Code,
-check that you trusted the folder. In Antigravity CLI, check that
-`hooks.json` has no comments or trailing commas. Antigravity CLI ignores every
-hook in a file that has them, and `rex skill setup` can't update Rex's hook
-there until you remove them.
+check that you trusted the folder.

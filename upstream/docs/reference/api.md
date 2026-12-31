@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 # Server API Methods
 
-This page lists every method in the control API. See [Server API](https://www.superlogical.com/rex/docs/automate/server-api.md) for how to call them. Anything tagged [Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels) is on the snapshot channel and not yet in preview.
+This page lists every method in the control API. See [Server API](https://www.superlogical.com/rex/docs/automate/server-api.md) for how to call them.
 
 <div class="reference-page methods" hidden></div>
 
@@ -21,13 +21,13 @@ Close a block and end the program running in it.
 | `block_id` |  | The block to close. It may be a detached block. Send this or window_id, not both. |
 | `window_id` |  | The window whose focused block to close. It doesn't have to be the active window. Send this or block_id, not both. |
 | `keep_last` |  | If true, fail rather than close the only block left in a window, counting floating layers. Ignored for detached blocks. |
-| `undoable_for_secs` |  | How many seconds to hold the block so that the calling client can bring it back with client.undo_close. Send it when a person closed the block. Zero, or leaving it out, closes at once. The server holds for at most 600 seconds, however many are asked for. It only has an effect for a client attached to the session, and for a block that is in a window and has started. |
+| `undoable` |  | If true, hold the block for about a minute so that the calling client can bring it back with client.undo_close. Send it when a person closed the block. It only has an effect for a client attached to the session, and for a block that is in a window and has started. |
 
 Send exactly one of `block_id` and `window_id`. If you send both, or neither, the call fails with `bad_request`.
 
-The server sends `block_closed`, with `reason` set to `request`, when the block closes. If it was the last block in its window, the window closes too and the server sends `window_closed`.
+The server sends `block_closed` when the block closes. If it was the last block in its window, the window closes too and the server sends `window_closed`.
 
-If `undoable_for_secs` is above zero and the caller is a client attached to the session, the server instead keeps the block running, out of every window, for that many seconds, 600 at most, so that `client.undo_close` can put it back. The view changes at once, and `block_closed` arrives only once the block is freed. A block that is in no window, or is still starting, closes at once all the same.
+If `undoable` is true and the caller is a client attached to the session, the server instead keeps the block running, out of every window, for about a minute, so that `client.undo_close` can put it back. The view changes at once, and `block_closed` arrives only once the block is freed. A block that is in no window, or is still starting, closes at once all the same.
 
 If `keep_last` is true and the block is the only one left in its window, counting blocks in floating layers, the call fails with `bad_request` and closes nothing.
 
@@ -49,11 +49,7 @@ Send an input event, such as a key press or a paste, to a block.
 
 A client may send only `key`, `paste`, `mouse`, `wheel`, and `focus` events. Every other event type is sent only by the server. A `paste` event's `payload` is `{"text": "..."}`, and a `focus` event's `payload` is `{"action": "in"}` or `{"action": "out"}`.
 
-Whether a paste submits depends on the program. If the program has turned on bracketed paste, the text arrives wrapped in markers and its newlines stay part of the text. Otherwise each newline becomes a carriage return, which submits the line. To paste and submit in one step that works either way, call the terminal's `input` method through `block.method` with the args `{"parts": [{"paste": "echo hello"}, {"key": "enter"}]}`. A paste event followed by a key event takes two calls, and other input can land between them.
-
-Lua functions bound to a key never see the event. To give them the first chance at a key, use `client.key` instead.
-
-A `key` event performs the block's action bound to the key, just as it does with `client.key`.
+The event goes straight to the block, so Lua key bindings never see it. To give key bindings the first chance at a key, use `client.key` instead.
 
 On one connection, `block.event` calls run one at a time, in order with `client.key`, so the block receives events in the order you send them.
 
@@ -98,10 +94,6 @@ To create a block, pass a flavor's `flavor` to `session.new_block` or in the `bl
 
 A method's `actions` are things a person can do with a block, such as choosing an item in Rex.app's command palette or pressing a key. Performing one calls the method with the action's `args`, which are fixed values, not a schema like the `args` that `client.keymap` lists for an action.
 
-A creator that a block plugin offers names it in `plugin`. While the plugin is down, the creator stays listed with an `availability` that says why, such as `plugin_crashed`, and creating a block from it fails with `block_unavailable`. A creator built into Rex has neither.
-
-The list can change while the server runs. Every connected client then receives a `block_creators_changed` event with the new `generation`. Call this method again when that number is higher than the one you have, and after every reconnect.
-
 ## client
 
 ### `client.action`
@@ -111,7 +103,7 @@ Perform an action from the configuration file or a block, as this client.
 | Field | Required | Description |
 | --- | --- | --- |
 | `action` | Yes | The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. |
-| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. If arguments that a block action needs are missing, the block can ask the person for them. |
+| `args` |  | The action's arguments, as a JSON object. Leave it out if there are none, and always for an action a creator declares. |
 | `origin` |  | What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. |
 | `session_id` |  | The session the action applies to. Required for a block action. A configuration file action may leave it out, and then has no default session. |
 | `block_id` |  | The block the action applies to. Defaults to the session's focused block, unless server is set. Requires session_id. |
@@ -120,11 +112,7 @@ Perform an action from the configuration file or a block, as this client.
 
 `action` decides what runs. A name without a dot, such as `dev_layout`, is an action that the configuration file defines with `rex.action`. A name with a dot, such as `com.superlogical.terminal.reset`, is an action or method of a block, named after its creator. `client.keymap` lists every name in `actions`.
 
-A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. So does an action without arguments of its own, such as `com.superlogical.fs.rename`.
-
-If a block action has fixed arguments, a request that gives it others fails with `bad_request`. Use the name of its method instead. A request also fails if it gives arguments to an action whose method takes none, such as `com.superlogical.terminal.reset`.
-
-If a request for a block action leaves out arguments that the action needs, the block can ask the person for them. For example, `com.superlogical.fs.rename` opens a text field for the new name. The reply doesn't wait for the answer. To get an error instead, use `block.method`.
+A block action, such as `com.superlogical.terminal.reset`, has fixed arguments, so a request for one with `args` fails with `bad_request`. A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`.
 
 If `args` isn't an object, the call fails with `bad_request`. `null` counts as leaving it out.
 
@@ -183,19 +171,15 @@ Without `block_id`, the key goes to the session's focused block. The server read
 
 On each connection, `client.key`, `client.action`, `block.event`, and the methods that change focus or the layout run one at a time, in the order they arrive. That keeps keys in the order you send them.
 
-If a person bound this exact key to an action of this type of block, such as `com.superlogical.fs.rename`, the key goes to the block at once and no Lua function sees it. Any other key goes first to the Lua functions bound to it in this client's scripts, then to those in the configuration file. If none of them takes the key, it goes to the block.
+The key goes first to the Lua functions bound to it in this client's scripts, then to those in the configuration file. If none of them takes the key, it goes to the block.
 
-A key that goes to the block performs the block's action bound to it. The server looks for bindings in this connection's last `client.keymap` request, this client's scripts, the configuration file, and the block's default keys. A block with a text field open can use the key as text instead.
-
-If the key calls a method of the block, the call waits for the method to return. If the method fails, the call fails with the same error.
-
-Only a key bound to a Lua function reaches Lua, and only when it's pressed or repeating. Every other key skips Lua. `client.keymap` reports the bound keys as bindings for `client.key.forward`.
+Only a key bound to a Lua function reaches Lua, and only when it's pressed or repeating. Every other key goes straight to the block. `client.keymap` reports the bound keys as bindings for `client.key.forward`.
 
 If no Lua function takes the key and the session has no focused block, the key goes nowhere. The call still succeeds, with `handled` set to false.
 
 To send a key sequence, wait until it's complete. Then send its last key as `key` and the keys before it in `prefix`, such as `["ctrl+b"]`. The server doesn't remember keys between requests.
 
-A key with a `prefix` reaches only the functions bound to that exact sequence, and they always come before the block's own bindings. A key without one reaches only the functions bound to that key alone.
+A key with a `prefix` reaches only the functions bound to that exact sequence. A key without one reaches only the functions bound to that key alone.
 
 If no function takes a key sequence, only `key` goes on to the block. The keys in `prefix` never do.
 
@@ -220,7 +204,7 @@ Bindings stack in layers, from bottom to top: your `defaults`, then the account'
 
 A layer's `name` becomes the `source` of its bindings and of warnings about it. If a name is empty, contains a colon, or is used by another layer in either list, the call fails with `bad_request`.
 
-The keymap is always the calling client's. `client_id` is optional, but if present it must name the calling client, or the call fails with `bad_request`. A top-level `bindings` list, which older servers accepted, also fails with `bad_request`. Send those bindings as a layer in `defaults` instead.
+The keymap is always the calling client's, so a request that includes `client_id` fails with `bad_request`. So does a top-level `bindings` list, which older servers accepted. Send those bindings as a layer in `defaults` instead.
 
 A key sequence such as ctrl+b followed by c is `["ctrl+b", "c"]` in `keys`. The configuration file writes it as `ctrl+b>c`, but the result always lists the keys separately. The server doesn't split an element such as `ctrl+b>c`. It treats it as a key it can't read.
 
@@ -260,7 +244,7 @@ An empty request returns the bindings of the configuration file and this client'
 
 When `actions` isn't empty, the server adds its own actions before checking: those the configuration file defines with `rex.action`, every block method, and every block action. A binding to one of these is never reported as unknown.
 
-A binding with wrong arguments is kept, with a warning. A binding to a block method must pass arguments that match the method's input schema, and passing none counts as `{}`. A binding to a block action, or to a method with no input schema, must pass no arguments. There is one exception: if a block action has the same name as its method, a binding with a `block_type` can pass arguments that match the method's input schema.
+A binding with wrong arguments is kept, with a warning. A binding to a block method must pass arguments that match the method's input schema, and passing none counts as `{}`. A binding to a block action, or to a method with no input schema, must pass no arguments.
 
 A binding to an action from the configuration file must match the `args` schema the action declares, if it declares one. The client's own actions aren't checked, because the client checks their arguments itself.
 
@@ -273,10 +257,6 @@ A block method in `actions` has no `title`, and its `args` is its input schema. 
 To show a diagnostic next to the binding it's about, match its `action`, `key`, and `mode` to the binding's.
 
 A client can keep using a stored result while its request is unchanged and `config.instance_id` and `config.hash` both match. Call this method again after every `client.set_script` call, and after every `keymap_changed` event whose `hash` differs from the stored one.
-
-`config.hash` covers the actions and default keys of the server's block types as well as the configuration file. If a plugin changes them, for example by adding a block type, you receive a `keymap_changed` event.
-
-If a `keymap_changed` event arrives while you wait for a result, compare its `hash` with the result's `config.hash`. If they differ, the result may be out of date, so call this method again.
 
 ### `client.list`
 
@@ -345,13 +325,9 @@ A `client_call_requested` event asks this client to make one call on another ser
 
 A `client_perform_requested` event asks this client to perform one of its own actions for another client's `client.perform` request. Reply the same way. `result` is what the action returned, or `null`.
 
-A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui` or for a block that called `session.prompt`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`.
+A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`.
 
-Another `client_prompt_requested` event can arrive while a prompt is open. Show both, keep the new one until the first is closed, or reply to the new one with `error.code` set to `conflict`. If no other app can answer, the script or block is told that the apps are busy. Don't close the open prompt to make room.
-
-A prompt with `block_id` comes from a block, because the person did something in it from this client. No other client receives the prompt. You decide where to show it, such as next to the block, in the block's window, or over the whole app. If you don't show the block, you can reply with `not_supported`.
-
-The server sends a prompt without `block_id` to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`.
+The server sends a prompt to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`.
 
 A reply that sets both `result` and `error`, or neither, fails with `bad_request`. For a call with no result, send `"result": null`.
 
@@ -373,7 +349,7 @@ Set or remove this client's label.
 | --- | --- | --- |
 | `label` | Yes | The label to set, such as studio. An empty string removes it. At most 64 bytes, with no control characters. |
 
-The label always belongs to the client that sends the request. `client_id` is optional, but if present it must name that client, or the call fails with `bad_request`.
+The label always belongs to the client that sends the request. A request that includes `client_id` fails with `bad_request`.
 
 The server removes whitespace from both ends of `label` before it checks the label, so a label of only spaces removes the current one.
 
@@ -395,7 +371,7 @@ Load Lua scripts for this client, replacing any it loaded before.
 | --- | --- | --- |
 | `scripts` | Yes | Every Lua source to load, run in order. They replace all the scripts loaded before. An empty list unloads them. |
 
-The scripts belong to this client and apply in every session it's attached to. A request that includes `session_id` fails with `bad_request`. `client_id` is optional, but if present it must name the calling client, or the call fails with `bad_request`.
+The scripts belong to this client and apply in every session it's attached to. A request that includes `session_id` or `client_id` fails with `bad_request`.
 
 If a script has a syntax error, raises an error, or runs longer than 5 seconds while it loads, the call fails with `bad_request`. The scripts loaded before keep running.
 
@@ -413,11 +389,11 @@ Reopen what this client closed most recently, a pane, a window, or a session, if
 
 The call reopens the caller's newest close that can still be undone, in whichever session it was. Each client has one history of closes for the whole server, and calling again reopens the one before. There is no redo.
 
-A close can be undone only if it asked to be, with `undoable_for_secs` above zero. `block.close`, `session.close_window`, and `session.destroy` take it. Send it when a person closed something, with how many seconds they should be able to undo it for. The server holds for at most 600 seconds. A close without it can't be undone.
+A close can be undone only if it asked to be, with `undoable` set to true. `block.close`, `session.close_window`, and `session.destroy` take it. Send it when a person closed something. A close without it can't be undone.
 
-When an attached client closes a block with `block.close`, or a window with `session.close_window`, and sends `undoable_for_secs`, the server keeps the blocks running, out of every window, for that long, and sends `block_closed` only once it frees a block. Leaving the session frees the client's held blocks there at once.
+When an attached client closes a block with `block.close`, or a window with `session.close_window`, and sends `undoable`, the server keeps the blocks running, out of every window, for about a minute, and sends `block_closed` only once it frees a block. Leaving the session frees the client's held blocks there at once.
 
-When an attached client destroys a session with `session.destroy`, and sends `undoable_for_secs`, the server keeps the whole session, hidden, for that long. Undoing that brings the session back at its place in the session list, with the same ID, as it was. A `session_created` event announces it, and a `session_moved` event follows unless it is last. No client is attached to it, the caller included, and its blocks have no owner: attach to it as to a new session. The closes the caller could have undone in the session before it destroyed it are still its to undo, by calling again. Another client's are freed.
+When an attached client destroys a session with `session.destroy`, and sends `undoable`, the server keeps the whole session, hidden, for about a minute. Undoing that brings the session back at its place in the session list, with the same ID, as it was. A `session_created` event announces it, and a `session_moved` event follows unless it is last. No client is attached to it, the caller included, and its blocks have no owner: attach to it as to a new session. The closes the caller could have undone in the session before it destroyed it are still its to undo, by calling again. Another client's are freed.
 
 The blocks come back where they were, with the same block, split, layer, and window IDs, owned by the caller. A closed window comes back at its place in the window order.
 
@@ -425,7 +401,7 @@ Focus moves to what came back, for every client attached to the session. A reope
 
 The close ended the blocks' data streams with `block_closed`. Open them again.
 
-If there is nothing left to reopen, the call fails with `not_found`. `client_id` is optional, but if present it must name the calling client, or the call fails with `bad_request`.
+If there is nothing left to reopen, the call fails with `not_found`. A request that includes `client_id` fails with `bad_request`.
 
 ## data
 
@@ -439,7 +415,6 @@ Get a one-time ticket for opening a data connection to a block. A data connectio
 | `block_id` | Yes | The block that provides the data. |
 | `data_ref_id` | Yes | Which of the block's data sources to open, such as terminal. |
 | `subprotocol` |  | The subprotocol the data connection will use, such as rex.data.terminal.v1. If set, the ticket works only on a connection that uses it. |
-| `channel_nonce` |  | The channel nonce the data connection will have, as a decimal number from 1 to 18446744073709551615. Leave it out and the server picks one. A server that passes the stream on to a client of its own sends that client's nonce. |
 
 The connection must be attached to `session_id` with `session.attach` or `session.bootstrap`. `session.attach_all` isn't enough. If the connection isn't attached, the call fails with `conflict`.
 
@@ -459,7 +434,7 @@ The call fails with `bad_request` if `data_ref_id` or `subprotocol` is malformed
 
 ### `focus_history.reverse`
 
-The former name of server.focus_history.reverse, which new code should call instead. Both do the same thing.
+Step back through the focus changes the calling principal made.
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -593,83 +568,11 @@ If the file no longer exists, the reload removes the bindings, actions, and host
 
 `diagnostics` lists only problems in the file itself. A problem that depends on a client, such as a binding to an action that client doesn't have, is reported by `client.keymap` instead.
 
-After the load, every connected client receives a `keymap_changed` event with the new `generation` and `hash`. If the load starts, restarts, or stops any plugins, the event can take a few seconds. A client can keep its keymap if its last `client.keymap` result has the same `hash` and came from the same server process, that is, the same `instance_id`.
+After the load, every connected client receives a `keymap_changed` event with the new `generation` and `hash`. A client can keep its keymap if its last `client.keymap` result has the same `hash` and came from the same server process, that is, the same `instance_id`.
 
 If the reload changes the host list, such as by adding or removing a `rex.host` declaration, every connected client also receives a `hosts_changed` event.
 
 The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
-
-### `server.diagnostics`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-Report the resources that the server uses, such as memory, and how many sessions, blocks and clients it has.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `include` |  | Extra sections to collect: terminals, malloc, sessions, clients, goroutines, runtime_metrics. Unknown names are ignored. |
-| `top` |  | The maximum number of entries in each list. 0 means 20, and a value above 100 counts as 100. |
-| `collect` |  | Collect garbage and release free memory before measuring. |
-
-Only a caller that is connected through the server's Unix socket or named pipe and runs as the same user as the server may call it. Every other caller gets an error with status 403.
-
-Without arguments, the answer is small and cheap to collect on a server of any size. Each section that `include` lists takes more work. To collect `terminals`, the server pauses the output of each terminal for a moment, one terminal at a time. It does not wake suspended terminals.
-
-A missing member is unknown, unless its description says that it is left out when it is 0. A section that you asked for is missing if the server does not know it or cannot supply it.
-
-To see how much memory the server uses, read `process.memory_bytes`. Platforms measure it in different ways, so compare two values only if they have the same `memory_kind`.
-
-To compare two measurements, set `collect` to true for both. The server then collects garbage and releases free memory first. Otherwise, the numbers include garbage that has not been collected yet.
-
-The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
-
-### `server.focus_history.reverse`
-
-Step back through the focus changes the calling principal made.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `session_id` |  | Only go back to a block in this session. The client must be attached to it. |
-| `not_session_id` |  | Only go back to a block in another session than this one. |
-| `window_id` |  | Only go back to a block in this window. |
-| `not_window_id` |  | Only go back to a block in another window than this one. |
-| `cursor` |  | The cursor from an earlier result, to keep stepping back from where that call stopped. Leave it out to start from where focus is now. |
-
-### `server.pairing.admit`
-
-Let a device open a client's data streams straight on the server that runs a block, without pairing it.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `device_id` | Yes | The public key the device will connect with, such as nodekey:2de6…. Make a new key for each server. |
-| `session_id` |  | With block_id, a block that runs on another server. The call is passed on to that server. Leave both out to admit the device on this server, for the client in the request's forwarded_for. |
-| `block_id` |  | The block whose server should admit the device. Set it with session_id. |
-
-`device_id` is the public half of a key that the device makes for this purpose. Make a new key for each server you ask through.
-
-`session_id` and `block_id` name a block that runs on another server. The call is passed on to that server, which lets the device in and answers with its pairing `address`. The connection must be able to use the session, as for any session method.
-
-Keep `address` secret, and don't log it or save it. It holds keys that the other server keeps from strangers, as a pairing link does, though it has no token and can't be used to ask to pair.
-
-Dial `address` with the key, as for a server the device is paired with. The guest can open `/api/data` there and nothing else. It can present the tickets that `data.connect` gives the calling client for blocks on that server. A ticket for another client is refused.
-
-The other server drops a guest that has had no data stream connected for five minutes. Call again to come back. Calling again is always safe.
-
-After a reconnect that gave the client a new `client_id`, call again with the same key. The streams the guest opened under the old ID end at once.
-
-If the block runs on the server that was called, the call fails with `not_supported`. Open the block's data streams on the connection you have.
-
-Leave out `session_id` and `block_id` only when passing the call on for a client. The server that is called then admits the device itself, for the client in the frame's `forwarded_for`. Without a `forwarded_for` that call fails with `bad_request`. Set both members or neither.
-
-If the other server's pairing isn't running, the call starts it. That can take up to 30 seconds. If it can't come online, the call fails with `timeout` after 30 seconds, or sooner with `conflict`.
-
-If the key is already paired with the other server, or another caller admitted it, the call fails with `conflict`. Make a new key.
-
-If `device_id` is missing or isn't a device ID, the call fails with `bad_request`.
-
-If the other server can't pair devices, the call fails with `not_supported`. If its device policy turns pairing off, the call fails with `blocked_by_device_policy`.
-
-Whenever the call fails, open the stream on the connection you have, as before.
 
 ### `server.pairing.close`
 
@@ -777,33 +680,13 @@ If the server can't pair devices, the call fails with `not_supported`.
 
 The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
 
-### `server.plugin_restart`
-
-Restart one of the server's block plugins.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `name` | Yes | The plugin's name, as server.status lists it in plugins. |
-
-`name` is the plugin's name, as `server.status` lists it in `plugins`.
-
-The call returns once the restart has begun. The plugin's blocks are saved first, stay in their panes during the restart, and come back when the plugin is running again. Every client receives `plugins_changed` as the plugin's state changes.
-
-It works in any state. A plugin that crashed, gave up, or exited starts at once with its crash count cleared. If a new version of its program is waiting, the new version starts.
-
-Only a caller on the server's machine can call it. Other callers get status 403.
-
-Errors: `plugin_not_found` if no plugin has the name, `plugin_disabled` if the configuration file disables it, and `plugins_not_running` while the server is starting or stopping.
-
-The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403.
-
 ### `server.status`
 
 Get the server's identity, session count, configuration, and Tailscale and pairing status.
 
 Two servers report the same `host_id` only when they see the same files, as two servers run by one user on one machine usually do. If the values differ, or either one is missing, assume the servers don't share files. The value means nothing else.
 
-`config.generation` counts the loads of the configuration file. `config.hash` covers what the last load produced and the actions and default keys of the server's block types. Both match the `config` of a `client.keymap` result taken at the same moment.
+`config` describes the last load of the configuration file. Its `generation` and `hash` match the `config` of a `client.keymap` result taken at the same moment.
 
 A client that saved a keymap can compare `config.hash` and `instance_id` with the values it saved. If either differs, call `client.keymap` again.
 
@@ -858,7 +741,6 @@ Turn on built-in Tailscale so devices on your tailnet can reach the server.
 | `auth_key` |  | A Tailscale auth key that signs the device in without a browser. Used only when this call starts the device. Never logged or saved. |
 | `advertise_tags` |  | Tailscale tags, such as tag:rex, for the device to sign in with. Used only when this call starts the device. Needs allow_tailnet_members set to true. |
 | `control_url` |  | The control server to sign in with if this call starts the device, such as https://headscale.example.com. If left out, the server uses its configured control server, or Tailscale's own. |
-| `outbound` |  | True lets commands and apps on the server's machine connect to tailnet devices through the device, so the machine needs no Tailscale app. Off unless asked for. Applies on every call, even when the device is already on. |
 
 Built-in Tailscale is a copy of Tailscale inside Rex. It makes the server join your tailnet as a device of its own, so the machine doesn't need Tailscale installed.
 
@@ -1015,22 +897,6 @@ If the connection falls more than 8 MiB of events behind, the server closes it r
 
 If the call fails, close the connection and open a new one before you try again. Part of the setup may already have taken effect.
 
-### `session.cancel_prompt`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-Only for blocks: close the prompt that the calling block has open.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `session_id` | Yes | The session to act on. |
-
-Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`.
-
-The client receives a `client_prompt_ended` event, and the block's `session.prompt` call returns the reason `cancelled`.
-
-The call returns once the prompt has ended. If the block has no prompt open, the call does nothing.
-
 ### `session.close_layer`
 
 Close a floating layer and every block in it.
@@ -1058,11 +924,11 @@ Close a window and every block in it.
 | --- | --- | --- |
 | `session_id` | Yes | The session to act on. |
 | `window_id` |  | The window to close. Leave it out to close the active window. Every block in it closes too. |
-| `undoable_for_secs` |  | How many seconds to hold the window's blocks so that the calling client can bring the window back with client.undo_close. Send it when a person closed the window. Zero, or leaving it out, closes at once. The server holds for at most 600 seconds, however many are asked for. It only has an effect for a client attached to the session. |
+| `undoable` |  | If true, hold the window's blocks for about a minute so that the calling client can bring the window back with client.undo_close. Send it when a person closed the window. It only has an effect for a client attached to the session. |
 
 The server closes every block in the window, which ends the programs running in them. The call returns once the blocks have closed.
 
-If `undoable_for_secs` is above zero and the caller is a client attached to the session, the server instead keeps the window's blocks running, out of every window, for that many seconds, 600 at most, so that `client.undo_close` can put the window back. `block_closed` arrives for each block only once it is freed.
+If `undoable` is true and the caller is a client attached to the session, the server instead keeps the window's blocks running, out of every window, for about a minute, so that `client.undo_close` can put the window back. `block_closed` arrives for each block only once it is freed.
 
 If the window was active, the window after it becomes active, or the one before it if it was last.
 
@@ -1114,17 +980,13 @@ Destroy a session and close every block in it.
 | Field | Required | Description |
 | --- | --- | --- |
 | `session_id` | Yes | The session to destroy. Every block in it closes. |
-| `undoable_for_secs` |  | How many seconds to hold the session, hidden, so that the calling client can bring it back with client.undo_close. Send it when a person destroyed the session. Zero, or leaving it out, closes at once. The server holds for at most 600 seconds, however many are asked for. It only has an effect for a client attached to the session, and for a session that has a window. |
+| `undoable` |  | If true, hold the session for about a minute, hidden, so that the calling client can bring it back with client.undo_close. Send it when a person destroyed the session. It only has an effect for a client attached to the session, and for a session that has a window. |
 
 The server closes every window and block in the session. Closing a terminal hangs up the program running in it, as closing a terminal window does.
 
 The call returns once the session has closed. `session_destroyed` is the last event about the session, though a `client_script_events_dropped` event for it can still follow.
 
-If `undoable_for_secs` is above zero, the caller is attached to the session with `session.attach` or `session.bootstrap`, and the session has a window, the server instead keeps the session for that many seconds, 600 at most, hidden, with its blocks running, so that `client.undo_close` can bring it back. To every client it is destroyed all the same: every client is detached, `session_destroyed` goes out, and requests that name it fail with `session_not_found`.
-
-A session kept for undo sends no `block_closed` events, either when it is destroyed or later when the server closes it for good. `session_destroyed` is always the last event about a session, so a client that tracks blocks should treat it as the close of every block in the session.
-
-If `client.undo_close` brings the session back, the server sends `session_created` for it but no `block_created` events. Call `session.list_blocks` or `session.attach` to learn its blocks.
+If `undoable` is true, the caller is attached to the session with `session.attach` or `session.bootstrap`, and the session has a window, the server instead keeps the session for about a minute, hidden, with its blocks running, so that `client.undo_close` can bring it back. To every client it is destroyed all the same: every client is detached, `session_destroyed` goes out, and requests that name it fail with `session_not_found`. No `block_closed` events go out, then or when the server closes the session for good.
 
 The connection must be attached to the session, with `session.attach`, `session.bootstrap`, or `session.attach_all`, or the call fails with `conflict`.
 
@@ -1237,11 +1099,7 @@ Move focus to the nearest block to the left, right, above, or below.
 | `direction` | Yes | Which way to move focus from the focused block in the active window. |
 | `wrap` |  | Whether to continue from the opposite edge when no block lies that way. Defaults to false. Older servers ignore it and always wrap. |
 
-The search starts at the focused block of the active window. It covers every block in that window, floating layers included, by where each appears on screen.
-
-Focus moves to the nearest block that borders the focused block on that side. A block that only meets it at a corner doesn't count. With floating layers, a block can lie that way without bordering the focused block. Focus moves to such a block only when no block borders that side.
-
-When several blocks border that side, such as two blocks side by side above one wide block, the one the caller focused most recently wins. Moving down and back up returns to the block the caller started from, even if another user moved focus in between. The server keeps this history for each user. If the caller has focused none of those blocks, the one closest to the focused block's top-left corner wins. Between blocks that are still tied, the one in front wins.
+The search starts at the focused block of the active window. It covers every block in that window, floating layers included, by where each appears on screen. When two blocks are equally close, the one in front wins.
 
 If no block lies in `direction`, focus doesn't change and the call still succeeds. Moving focus ends a zoom as `session.focus_block` describes.
 
@@ -1354,8 +1212,6 @@ Treat a `placement` you don't recognize like `detached`. The block exists and yo
 
 Blocks are sorted by `block_id`.
 
-A placed block has a `window_id`, the window it is in, and a `layer_id`, the layer that holds it. A pane of the window's own layout is in the window's tiled layer. Pass `layer_id` to `session.set_layer_state` to hide or show a floating pane. A detached block has neither. Older servers leave `layer_id` out.
-
 To see where each block sits in its window and which one has focus, call `session.view`.
 
 ### `session.list_clients`
@@ -1460,7 +1316,6 @@ Create a block without placing it in a window. Place it later with session.move_
 | `flavor` | Yes | The flavor of block to create, such as com.superlogical.terminal.shell. block_creator.list lists them. |
 | `options` |  | Settings for the block's creator, in the shape of the flavor's options_schema from block_creator.list. |
 | `label` |  | The block's label, up to 128 characters. Defaults to the flavor's short name, such as shell. |
-| `host` |  | The host to run the block on, as the ID of a record from hosts.list, such as host:&lt;uuid&gt;. Leave it out to run the block on this server. The block appears in this session, and the host's server runs it. |
 | `idempotency_key` |  | A key of up to 128 bytes, chosen by the caller, that makes the call safe to retry. A call that repeats the key of an earlier successful call to the same method by the same principal, a short time later, creates nothing and returns the earlier response. |
 
 The server passes `options` to the flavor's creator unchanged.
@@ -1568,42 +1423,6 @@ If the session doesn't exist, the call fails with `session_not_found`. If `layou
 
 If the call would go past a limit on windows per session, blocks per window, or blocks on the server, it fails with `conflict`.
 
-### `session.open_items`
-
-Open files or directories in a new block beside another. The server chooses the block by their type.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `session_id` | Yes | The session to act on. |
-| `items` | Yes | The items to show, in order, from 1 to 4096 of them. A block that shows one item at a time gets only the one at index. |
-| `index` |  | The position in items of the item to show first, counting from 0. Defaults to 0. Its type decides which block opens the items. |
-| `opener` |  | The block whose pane is split to make room for the new block. It must be in a window. Defaults to the focused block in the active window. A block that makes the call is always the opener, so it leaves this out. |
-| `with` |  | The flavor to open the items with, such as com.example.table.grid. Only this flavor is tried, even if it does not claim the type. It must list open in block_creator.list. Leave it out to let the server choose. |
-| `direction` |  | How to divide the opener's pane: 'horizontal' puts the new block on the right, and 'vertical' puts it below. Leave it out to divide the longer side of the pane, measured in pixels. |
-| `idempotency_key` |  | A key of up to 128 bytes, chosen by the caller, that makes the call safe to retry. A call that repeats the key of an earlier successful call to the same method by the same principal, a short time later, creates nothing and returns the earlier response. |
-
-The server finds the type of the item at `index` from its name and content. It then tries the flavors whose `open` in block_creator.list matches that type, with the closest match first, until a block accepts the items.
-
-The new block goes on the right of the opener if the opener's pane is wider than it is tall in pixels, and below it otherwise. Each block gets half of the pane, and the new block gets focus. Set `direction` to choose the side.
-
-The server closes a block that doesn't accept the items. Until then, the block appears in session.list_blocks, but never in a window. Clients receive block_created and block_closed events for it.
-
-The call can take several seconds, and later requests on the same connection don't wait for it. Wait for the response before you use the new block.
-
-If the client disconnects before the new block is in a window, the server closes the block.
-
-A block can call this method for its own session. It leaves out `session_id`, `opener`, and `host_id`. The block is always the opener, so naming another block fails with `bad_request`.
-
-If the calling client is attached to the session, it owns the new block. If a block makes the call, the new block starts with the calling block's owner.
-
-If the session doesn't exist, the call fails with `session_not_found`. If `items` is empty or too long, `index` is outside it, or the item at `index` isn't a file or directory with an absolute path, it fails with `bad_request`.
-
-If the item at `index` doesn't exist, the opener isn't in any window, or no creator offers the flavor in `with`, it fails with `not_found`. If the item can't be read, or the session has no windows, it fails with `conflict`.
-
-If nothing opens the item's type, the flavor in `with` opens nothing, or an item is on another machine, it fails with `not_supported`.
-
-If no block accepts the items and at least one refuses them, the call fails with `refused` and the first refusal's message. If none refuses them but one fails or takes too long, the call fails with `conflict`.
-
 ### `session.own_block`
 
 Claim blocks for the calling client. The result lists each block's owner.
@@ -1629,38 +1448,6 @@ Every change of owner sends `block_owner_changed`. If a block in a window change
 A `mode` other than `take` or `request` fails with `bad_request`.
 
 If any ID in `block_ids` isn't a block in the session, the call fails with `bad_request` and changes nothing.
-
-### `session.prompt`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-Only for blocks: ask the person using one client a question in their app, and wait for the answer.
-
-| Field | Required | Description |
-| --- | --- | --- |
-| `session_id` | Yes | The session to act on. |
-| `client_id` | Yes | The client to ask. It must be an app that is attached to the session and that sent an event or a method call to this block. |
-| `action` |  | The short name of the block's action that asks, such as rename. The client receives the full name. Leave it out if the question does not come from an action. A name that the block's type does not have fails with bad_request. |
-| `timeout_ms` |  | How long to wait for the answer, in milliseconds. Defaults to 300000, which is 5 minutes. A longer time than 3600000, which is one hour, is lowered to one hour. |
-| `prompt` | Yes | The question to ask. It can list at most 2000 items and be at most 512 KiB as JSON. |
-
-Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`.
-
-Only the client that `client_id` names is asked. It receives a `client_prompt_requested` event with the block's `session_id` and `block_id`.
-
-The result has `text` for typed text, `ids` for chosen items, or `reason` if there is no answer. The reasons are `cancelled`, `timeout`, `no_client`, `unsupported`, `busy` and `failed`. With `failed`, `detail` says what went wrong.
-
-The client must be connected and attached to the session, and must have sent this block an event or a method call. Otherwise the reason is `no_client`. If the client isn't an app, or is too old to show prompts, the reason is `unsupported`.
-
-`busy` means that the client is already showing another prompt. The server doesn't ask again, but the block can.
-
-`action` is the short name of one of the block's actions. The client receives the full name, as `client.keymap` lists it. A name that the block's type doesn't have fails with `bad_request`.
-
-The call returns when the person answers, which can take minutes. `timeout_ms` defaults to 300000, which is 5 minutes. A longer timeout than one hour is lowered to one hour.
-
-A block can have one prompt open at a time. A second call fails with `conflict`, and the open prompt stays open.
-
-The prompt ends if the block closes, its window moves to another session, or the client detaches from the session.
 
 ### `session.raise_layer`
 
@@ -1834,11 +1621,11 @@ Move a window, with its blocks still running, to another session.
 
 The window keeps its ID, label, layout, focused block and zoom, and its blocks keep their IDs and go on running. A terminal keeps its program and its scrollback.
 
-The session the window leaves sends `window_closed` and a `block_closed` for each block, with `reason` set to `request`, as if the window had closed. The destination sends a `block_created` for each block and then `window_created`. A client that is attached to both sees the same IDs close in one and open in the other.
+The session the window leaves sends `window_closed` and a `block_closed` for each block, as if the window had closed. The destination sends a `block_created` for each block and then `window_created`. A client that is attached to both sees the same IDs close in one and open in the other.
 
 Streams opened on the window's blocks through the session it left end. Open them again through the destination session.
 
-The calling client becomes the owner of the blocks if it is attached to the destination session, which sends a `block_owner_changed` with `reason` set to `move` for each. Otherwise they have no owner until a client claims them.
+The calling client becomes the owner of the blocks if it is attached to the destination session. Otherwise they have no owner until a client claims them.
 
 A program already running in a terminal keeps the `REX_SESSION` value it started with, which names the session the window left.
 
@@ -1959,9 +1746,7 @@ An empty window query selects the window that holds `context.block_id`. If that 
 
 An empty block query selects `context.block_id` if that block is among those searched. Otherwise it selects the focused block of the window an empty window query would choose. With `scope.window`, it ignores `context.block_id` and selects that window's focused block.
 
-A block candidate has a `layer_id`, the layer that holds the block. Pass it to `session.set_layer_state` to hide or show a floating pane you found by label, without reading `session.view`. A pane of the window's own layout is in the window's tiled layer. Older servers leave `layer_id` out.
-
-Block searches include detached blocks, which are running but aren't placed in any window. They have no `window_id` or `layer_id`. `scope.window` leaves them out. A block's `where` reads `window 2` or `detached`. When several sessions are searched, it names the session too, as in `window 2 of work`, and a window's `where` reads `in work`.
+Block searches include detached blocks, which are running but aren't placed in any window. `scope.window` leaves them out. A block's `where` reads `window 2` or `detached`. When several sessions are searched, it names the session too, as in `window 2 of work`, and a window's `where` reads `in work`.
 
 To look up a connected client, such as Rex.app, set `kinds` to `["client"]`. A client query matches a full ID, a label, or the end of an ID, since clients have no positions. Every connected client is searched, unless `scope.session` limits the search to clients attached to that session.
 

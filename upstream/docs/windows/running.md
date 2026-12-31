@@ -12,9 +12,6 @@ the account that installs the Windows service.
 [Login Server](https://www.superlogical.com/rex/docs/linux/login-server.md) are for Linux and FreeBSD, and don't
 apply here.
 
-To turn off Rex's remote features on the PCs you manage, see
-[Device Policy](https://www.superlogical.com/rex/docs/server/device-policy.md#windows).
-
 ## Quickstart
 
 This section documents the recommended setup to get up and running quickly.

@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/cli
 
 # CLI Commands
 
-This page lists every public `rex` command and flag. See [The CLI](https://www.superlogical.com/rex/docs/automate/cli.md) for how to use them. Anything tagged [Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels) is on the snapshot channel and not yet in preview.
+This page lists every public `rex` command and flag. See [The CLI](https://www.superlogical.com/rex/docs/automate/cli.md) for how to use them.
 
 <div class="reference-page commands" hidden></div>
 
@@ -17,11 +17,8 @@ Create a session with one window that holds one terminal, and print the session'
 
 The terminal runs your shell, or COMMAND if one is given after --. COMMAND runs through your login shell's environment but not its interactive configuration. Use `--interactive` to read that configuration too, `--shell` to pick another shell, or `--shell=none` to start COMMAND directly.
 
-With `--host`, the terminal runs on another of the server's hosts. The session and its window are still the server's. HOST is a label from the server's own host list, or a host's full ID. If the server has no such host, the error lists the ones it has. This differs from `--server`, which creates the session on another server.
-
 | Flag | Description |
 | --- | --- |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
 | `-c, --cwd DIR` | Start the terminal in directory DIR. |
 | `--keep-open` | Keep the terminal open after its command exits. |
 | `--shell SHELL` | Run COMMAND through SHELL's login environment (none starts it directly). |
@@ -34,7 +31,6 @@ With `--host`, the terminal runs on another of the server's hosts. The session a
 rex new
 rex new work
 rex new build --cwd ~/src/app -- make
-rex new render --host studio
 ```
 
 ### `rex ls`
@@ -57,8 +53,6 @@ A COMMAND runs through your login shell's environment but not its interactive co
 
 By default, Rex places the block in a new window. Use `--split` to place it beside an existing block. Use `--focus=false` to preserve the active window. With `--wait`, Rex writes the creation result, then waits and returns the terminal child's exit status, even when it matches one Rex uses for its own errors, such as 2 for a bad command line. A bad command line stops Rex before it writes the creation result.
 
-With `--host`, the block runs on another of the server's hosts and still appears here, in this session. HOST is a label from the server's own host list, or a host's full ID. If the server has no such host, the error lists the ones it has. Without `--host`, the block runs on the server itself. This differs from `--server`, which connects to another server and uses a session there.
-
 | Flag | Description |
 | --- | --- |
 | `--split DIRECTION` | Place the new block in DIRECTION relative to the anchor (right, left, above, or below). |
@@ -66,7 +60,6 @@ With `--host`, the block runs on another of the server's hosts and still appears
 | `-b, --block BLOCK` | Use BLOCK as the split anchor (defaults to focused). |
 | `-s, --session SESSION` | Use session SESSION. |
 | `-w, --window WINDOW` | Use window WINDOW. |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
 | `-c, --cwd DIR` | Start the terminal in directory DIR. |
 | `--keep-open` | Keep the terminal open after its command exits. |
 | `--shell SHELL` | Run COMMAND through SHELL's login environment (none starts it directly). |
@@ -83,7 +76,6 @@ rex run --wait -- go test ./...
 rex run --split=below --ratio 30 -- tail -f app.log
 rex run -b editor --split=left -- lazygit
 rex run -s build -- make
-rex run --host studio --wait -- make test
 rex run --interactive -- opencode
 rex run --shell=none -- /opt/tool/bin/x
 ```
@@ -98,8 +90,6 @@ A COMMAND runs through your login shell's environment but not its interactive co
 
 By default, Rex splits the focused block and places the new block on its right. Use `-b` BLOCK to select another anchor or `--split` to choose another direction. Use `--focus=false` to preserve the current focus. With `--wait`, Rex writes the creation result, then waits and returns the terminal child's exit status, even when it matches one Rex uses for its own errors, such as 2 for a bad command line. A bad command line stops Rex before it writes the creation result. Use rex run to place the block in a new window.
 
-With `--host`, the block runs on another of the server's hosts and still appears here, in this session. HOST is a label from the server's own host list, or a host's full ID. If the server has no such host, the error lists the ones it has. Without `--host`, the block runs on the server itself. This differs from `--server`, which connects to another server and uses a session there.
-
 | Flag | Description |
 | --- | --- |
 | `--split DIRECTION` | Place the new block in DIRECTION relative to the anchor (right, left, above, or below). Defaults to `right`. |
@@ -107,7 +97,6 @@ With `--host`, the block runs on another of the server's hosts and still appears
 | `-b, --block BLOCK` | Use BLOCK as the split anchor (defaults to focused). |
 | `-s, --session SESSION` | Use session SESSION. |
 | `-w, --window WINDOW` | Use window WINDOW. |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
 | `-c, --cwd DIR` | Start the terminal in directory DIR. |
 | `--keep-open` | Keep the terminal open after its command exits. |
 | `--shell SHELL` | Run COMMAND through SHELL's login environment (none starts it directly). |
@@ -123,7 +112,6 @@ rex split
 rex split --split=below
 rex split -b editor --split=left -- lazygit
 rex split --wait -- make
-rex split --host studio
 rex split -- htop
 ```
 
@@ -137,7 +125,7 @@ You can run
 
 - an action provided by a client. These will contain a dot. Use the `-C` flag (or   REX_CLIENT) to target the specific client.
 
-- a block action or method. These will start with a block creator's name such as   com.superlogical.terminal.reset. Run "rex actions" to list them. If you run   an action without the arguments it needs, the block may ask for them in its   pane.
+- a block action or method. These will start with a block creator's name such as   com.superlogical.terminal.reset. Run "rex actions" to list them.
 
 - a lua script by providing its path. (Or use - to read the script from stdin,   or `-e` to provide code directly.)
 
@@ -175,23 +163,18 @@ rex do ~/.config/rex/init.lua --action dev_layout branch=main
 
 Send input to a terminal.
 
-TEXT is sent exactly as given, with no newline added. If TEXT is omitted, Rex sends what it reads from stdin.
-
-Use `--submit` to run a command or submit a prompt. Rex pastes TEXT and then presses Enter as a single piece of input, so nothing else can get between them. This works in shells and in programs that treat long input as a paste, such as coding agents. Rex drops one trailing newline from TEXT first, so a line piped from stdin is submitted once.
+TEXT is sent exactly as given, with no newline added. Use `rex send-key` enter to press Enter afterward. If TEXT is omitted, Rex sends what it reads from stdin.
 
 If `--block` is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window.
 
 | Flag | Description |
 | --- | --- |
 | `-b, --block BLOCK` | Send to block BLOCK. |
-| `--submit` | Paste TEXT, then press Enter. |
 | `-s, --session SESSION` | Use session SESSION. |
 | `-w, --window WINDOW` | Use window WINDOW. |
 
 ```sh
-rex send --submit 'make test'
-rex send --submit -b agent "$(cat prompt.txt)"
-printf 'make\n' | rex send --submit -b build
+rex send 'make test'
 rex send -b logs $'\003'
 printf 'y\n' | rex send
 rex send -s build -w 2 'ls'
@@ -215,6 +198,7 @@ Rex interprets printable keys using a US keyboard layout because send-key does n
 ```sh
 rex send-key enter
 rex send-key ctrl+c
+rex send 'make test' && rex send-key enter
 rex send-key -b logs ctrl+c
 rex send-key shift+left shift+left
 rex send-key --action release ctrl+[KeyQ]
@@ -224,7 +208,7 @@ rex send-key --action release ctrl+[KeyQ]
 
 Print a terminal's screen and scrollback.
 
-Print the screen and scrollback of any block that has a terminal.
+Print the screen and scrollback of a terminal block.
 
 When `--block` is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window. Text is the default format. HTML preserves rendered styling. VT preserves terminal control sequences. Output always ends with a newline.
 
@@ -273,35 +257,11 @@ A link to localhost is forwarded first, so it still reaches this machine when th
 
   export BROWSER=rex-open
 
-Sign-in links are supported. Protocols such as OAuth often redirect the browser back to a local port the application is listening on. `rex open` discovers this and instructs the client to create the appropriate forward. The forward is automatically closed when the sign in is completed. Pass `-v` to see what is discovered.
-
 An argument that names a file here is a file. Anything else that starts with a scheme, such as https: or mailto:, is a URL.
 
 The app that opens them is, in order: the client `--client` or REX_CLIENT names, the client that owns the block `rex open` runs in, the client that owns the focused block of the default window, or the only app connected to the server. With several apps connected and none of those to choose by, name one with `--client`. Pass `-v` to see which app was used and why.
 
 A Rex terminal sets BROWSER to rex-open for the programs it starts, unless BROWSER is already set. To have terminals leave BROWSER alone, set REX_BROWSER=off in the server's environment.
-
-### `rex app [FOLDER]`
-
-Open the Rex app on this machine.
-
-Open the GUI Rex client, if one exists.
-
-This command opens the graphical Rex client installed on this machine, if one exists. This command will exit as soon as the app is started. It does not wait for the app to exit or complete startup.
-
-If FOLDER is given, the client opens a new tab in that folder. If the client is already running, the tab opens in the running client.
-
-This command always targets the local machine. In a terminal on a remote server, this command will target that server, not the computer where you're potentially running the command.
-
-`rex app` opens the first client it finds in this order:
-
-  1. The path in REX_APP, if it exists. All official Rex clients set this      environment variable so terminals within that client target the same      client. Custom clients can also use this environment variable.   2. The installed Rex app, varying by platform:
-
-     On macOS, that is the Rex app that this rex is bundled with. If Rex      was installed standalone, we ask macOS for the app with Rex's bundle      ID, and prefer a copy in your Applications folder.
-
-     On Windows, `rex app` looks for rexapp.exe in the folder where Rex for      Windows was installed for you, then where it was installed for all      users, then in %LOCALAPPDATA%\Superlogical\Rex, and last on PATH.
-
-Pass `-v` to see which app was used and why.
 
 ### `rex cp [-r] SOURCE... DEST`
 
@@ -577,11 +537,8 @@ Create a session with one window that holds one terminal, and print the session'
 
 The terminal runs your shell, or COMMAND if one is given after --. COMMAND runs through your login shell's environment but not its interactive configuration. Use `--interactive` to read that configuration too, `--shell` to pick another shell, or `--shell=none` to start COMMAND directly.
 
-With `--host`, the terminal runs on another of the server's hosts. The session and its window are still the server's. HOST is a label from the server's own host list, or a host's full ID. If the server has no such host, the error lists the ones it has. This differs from `--server`, which creates the session on another server.
-
 | Flag | Description |
 | --- | --- |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
 | `-c, --cwd DIR` | Start the terminal in directory DIR. |
 | `--keep-open` | Keep the terminal open after its command exits. |
 | `--shell SHELL` | Run COMMAND through SHELL's login environment (none starts it directly). |
@@ -594,7 +551,6 @@ With `--host`, the terminal runs on another of the server's hosts. The session a
 rex new
 rex new work
 rex new build --cwd ~/src/app -- make
-rex new render --host studio
 ```
 
 ### `rex session ls`
@@ -671,12 +627,9 @@ Manage windows.
 
 Create a window in the selected session. The new window becomes active by default. Use `--focus=false` to keep the active window and focused block unchanged. If the session has no active window, the new window becomes active even with `--focus=false.`
 
-With `--host`, the window's terminal runs on another of the server's hosts. The window is still in the selected session. HOST is a label from the server's own host list, or a host's full ID. If the server has no such host, the error lists the ones it has.
-
 | Flag | Description |
 | --- | --- |
 | `-s, --session SESSION` | Use session SESSION. |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
 | `-c, --cwd DIR` | Start the terminal in directory DIR. |
 | `--keep-open` | Keep the terminal open after its command exits. |
 | `--shell SHELL` | Run COMMAND through SHELL's login environment (none starts it directly). |
@@ -690,7 +643,6 @@ rex window new
 rex window new logs -- tail -f app.log
 rex window new logs --focus=false -- tail -f app.log
 rex window new -s build tests
-rex window new render --host studio
 ```
 
 ### `rex window ls`
@@ -781,51 +733,19 @@ Close windows.
 
 Manage blocks.
 
-### `rex block new [flags] FLAVOR [OPTIONS]`
+### `rex block new FLAVOR`
 
-Create a block of FLAVOR.
-
-FLAVOR is a full flavor name from `rex block types`, such as com.superlogical.terminal.shell. OPTIONS are the settings that the flavor takes, as a JSON object. Pass the object directly, use @path to read it from a file, or use - to read it from stdin. When OPTIONS is omitted, the creator uses its defaults. `rex block types` `--json` shows the options each flavor accepts.
-
-By default, Rex splits the focused block and places the new block on its right. Use `-b` BLOCK to select another anchor or `--split` to choose another direction. Use `--focus=false` to preserve the current focus. Rex prints the new block's ID, or the server's full reply with `--json`.
-
-With `--host`, the block runs on another of the server's hosts and still appears here, in this session. HOST is a label from the server's own host list, or a host's full ID. The host must offer FLAVOR itself. rex `-S` HOST block types lists what it offers.
-
-For a terminal, use `rex split` instead. It starts the shell in your current directory and takes the terminal's own flags, such as `--cwd` and `--env`. `rex block` new sends only the OPTIONS you give so it is more advanced.
-
-| Flag | Description |
-| --- | --- |
-| `--split DIRECTION` | Place the new block in DIRECTION relative to the anchor (right, left, above, or below). Defaults to `right`. |
-| `--ratio PCT` | Give the new block PCT percent of the split. Defaults to `50`. |
-| `-b, --block BLOCK` | Use BLOCK as the split anchor (defaults to focused). |
-| `-s, --session SESSION` | Use session SESSION. |
-| `-w, --window WINDOW` | Use window WINDOW. |
-| `-H, --host HOST` | Run the block on HOST, one of the server's hosts, given as a label or ID. |
-| `--label TEXT` | Set the new block label to TEXT. |
-| `--focus` | Focus the new block. Defaults to `true`. |
-| `--json` | Output the creation result as JSON. |
-
-```sh
-rex block new com.example.notes.page
-rex block new com.example.notes.page '{"file":"todo.md"}'
-rex block new --split=below --ratio 30 com.example.notes.page @notes.json
-rex block new -b editor --split=left --label notes com.example.notes.page
-rex block new --host studio com.example.notes.page
-```
+Create a block.
 
 ### `rex block ls`
 
 List blocks.
-
-List the blocks of a session, including blocks that are in no window.
 
 | Flag | Description |
 | --- | --- |
 | `-s, --session SESSION` | Use session SESSION. |
 | `-w, --window WINDOW` | Use window WINDOW. |
 | `-A, --all` | List blocks in every session. |
-| `-H, --host HOST` | List only the blocks that run on HOST, one of the server's hosts, given as a label or ID. |
-| `--local` | List only the blocks that run on the server itself. |
 | `--json` | Output blocks as JSON. |
 | `-q, --quiet` | Print IDs only, one per line. |
 | `--short` | Show short IDs (`--short=false` shows full IDs). Defaults to `true`. |
@@ -834,15 +754,7 @@ List the blocks of a session, including blocks that are in no window.
 
 Inspect a block.
 
-Show the details of a block, including its actions and methods.
-
-An action is something you can do in the block. The list of actions has these columns:
-
-  ACTION  the title of the action, grouped by category   KEYS    the keys that perform it, including the changes in your init.lua   NAME    the name to use with rex.bind and `rex do`, followed by the           arguments that the key passes, if any   STATE   "on" for a setting that is on, the reason if the action is           disabled, or "does not apply now"
-
-Rex leaves out the STATE column if there is nothing to show in it. Some blocks, such as terminals, do not report a state.
-
-To call one of the methods, use `rex block call`.
+Show the details of a block, including the methods it has.
 
 If BLOCK is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window.
 
@@ -875,23 +787,18 @@ List block types.
 
 Send input to a terminal.
 
-TEXT is sent exactly as given, with no newline added. If TEXT is omitted, Rex sends what it reads from stdin.
-
-Use `--submit` to run a command or submit a prompt. Rex pastes TEXT and then presses Enter as a single piece of input, so nothing else can get between them. This works in shells and in programs that treat long input as a paste, such as coding agents. Rex drops one trailing newline from TEXT first, so a line piped from stdin is submitted once.
+TEXT is sent exactly as given, with no newline added. Use `rex send-key` enter to press Enter afterward. If TEXT is omitted, Rex sends what it reads from stdin.
 
 If `--block` is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window.
 
 | Flag | Description |
 | --- | --- |
 | `-b, --block BLOCK` | Send to block BLOCK. |
-| `--submit` | Paste TEXT, then press Enter. |
 | `-s, --session SESSION` | Use session SESSION. |
 | `-w, --window WINDOW` | Use window WINDOW. |
 
 ```sh
-rex send --submit 'make test'
-rex send --submit -b agent "$(cat prompt.txt)"
-printf 'make\n' | rex send --submit -b build
+rex send 'make test'
 rex send -b logs $'\003'
 printf 'y\n' | rex send
 rex send -s build -w 2 'ls'
@@ -915,6 +822,7 @@ Rex interprets printable keys using a US keyboard layout because send-key does n
 ```sh
 rex send-key enter
 rex send-key ctrl+c
+rex send 'make test' && rex send-key enter
 rex send-key -b logs ctrl+c
 rex send-key shift+left shift+left
 rex send-key --action release ctrl+[KeyQ]
@@ -924,7 +832,7 @@ rex send-key --action release ctrl+[KeyQ]
 
 Print a terminal's screen and scrollback.
 
-Print the screen and scrollback of any block that has a terminal.
+Print the screen and scrollback of a terminal block.
 
 When `--block` is omitted, Rex uses REX_BLOCK if it names a live block. Otherwise, it uses the focused block of the default window. Text is the default format. HTML preserves rendered styling. VT preserves terminal control sequences. Output always ends with a newline.
 
@@ -1238,10 +1146,6 @@ List the actions that a client or the server offers.
 
 With `-C` or REX_CLIENT, this lists the actions that client offers, as it most recently reported them to the server. Otherwise it lists the actions the server offers: those that init.lua defines with rex.action, followed by those of every block type. A key binding can name any action in either list.
 
-The KEYS column lists the keys that perform each action, including the changes in your init.lua. If a key passes arguments, they come after the key. The keys of a block's action work only while a block of that type has focus.
-
-There is no KEYS column with `-C`, because the server does not report which keys a client uses. To see the keys that init.lua binds, use `rex keymap`.
-
 The ARGS column lists each action's arguments. An argument followed by ? is optional.
 
 | Flag | Description |
@@ -1275,7 +1179,7 @@ If nothing reads the server's output any more, for example because tee exited wh
 | Flag | Description |
 | --- | --- |
 | `--listen ENDPOINT` | Listen on ENDPOINT (default: the local Rex Unix socket, or the Rex named pipe on Windows). |
-| `--extra-listen ENDPOINT` | Also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows). The network plugin rex-net-foo serves an ENDPOINT with another scheme, such as foo://... |
+| `--extra-listen ENDPOINT` | Also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows). |
 | `--socket-mode MODE` | Set Unix socket permissions to MODE, owner and group bits only (default 0600, not available on Windows). |
 | `--allow-anonymous` | Admit anonymous callers on plain TCP listeners (every connection gets full access). |
 | `--tailnet-allow-identified` | Admit every identified caller through the host's tailscaled (default: node owner). |
@@ -1283,6 +1187,8 @@ If nothing reads the server's output any more, for example because tee exited wh
 | `--tailscale-allow-tailnet-members` | Allow any tailnet member permitted by ACLs to reach Rex. |
 | `--exit-empty` | Stop when no sessions or control connections remain. |
 | `--websocket-origin-pattern PATTERN` | Allow browser WebSockets from cross-origin PATTERN (repeatable). |
+| `--block-dir DIR` | Discover executable block plugins in DIR (repeatable). |
+| `--block-plugin-reload` | Reload block plugins after source changes. |
 | `--state-dir DIR` | Store persistent server state below DIR. |
 | `--restore` | Restore the saved sessions (false starts without them and saves nothing). Defaults to `true`. |
 | `--no-fs` | Leave out the fs block, so that clients cannot copy files to or from this machine with `rex cp`. |
@@ -1312,12 +1218,14 @@ The log size limit applies only to the file created for a detached server. Rex c
 
 | Flag | Description |
 | --- | --- |
-| `--extra-listen ENDPOINT` | Also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows). The network plugin rex-net-foo serves an ENDPOINT with another scheme, such as foo://... |
+| `--extra-listen ENDPOINT` | Also listen on unix, http, tailnet, tailnet-serve, or login-server ENDPOINT (repeatable, but not tailnet-serve or login-server on Windows). |
 | `--socket-mode MODE` | Set Unix socket permissions to MODE, owner and group bits only (default 0600, not available on Windows). |
 | `--allow-anonymous` | Admit anonymous callers on plain TCP listeners (every connection gets full access). |
 | `--tailnet-allow-identified` | Admit every identified caller through the host's tailscaled (default: node owner). |
 | `--tailscaled-socket PATH` | Use the tailscaled LocalAPI socket at PATH (default: platform socket). |
 | `--websocket-origin-pattern PATTERN` | Allow browser WebSockets from cross-origin PATTERN (repeatable). |
+| `--block-dir DIR` | Discover executable block plugins in DIR (repeatable). |
+| `--block-plugin-reload` | Reload block plugins after source changes. |
 | `--state-dir DIR` | Store persistent server state below DIR. |
 | `--restore` | Restore the saved sessions (false starts without them and saves nothing). Defaults to `true`. |
 | `--config PATH` | Read the config file at PATH (default: REX_CONFIG, else rex/init.lua in the config directory). |
@@ -1345,26 +1253,6 @@ Show server status.
 | Flag | Description |
 | --- | --- |
 | `--json` | Output server information as JSON. |
-| `--diagnostics` <span class="row-tags"><span class="api-tag channel">[Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels)</span></span> | Also show the server's memory, queues, and block and client counts. |
-
-### `rex server device-policy`
-
-Show the device policy on this machine.
-
-An administrator can lock or force various features of Rex with a policy file that only an administrator can write. On macOS, a configuration profile can also set the policy. On Windows, so can Group Policy or Intune, through the registry value RexDevicePolicy in the key HKLM\SOFTWARE\Policies\Superlogical\Rex. This command reads the policy directly and reports what it says, so it works with no server running. It shows the policy itself, not what the running server applies. Use `--check` to compare the two.
-
-A configuration profile can apply to the whole Mac or to one user. When Rex can tell which, it shows "(whole Mac)" or "(this user only)" after the profile. A profile for one user doesn't apply to a server that runs as another user, such as root.
-
-With `--check`, the command also checks that your running server applies the policy. It adds a "server:" line that says whether it does, and a "server problem:" line for each reason it doesn't. A server falls short when it is too old to read a policy, when it hasn't read the current policy yet, or when it still serves something the policy turns off. A server reads the policy about once a minute, so after you change the policy, give the server a minute before you check. The check never starts a server.
-
-The check looks at the server of the user who runs the command. An install script that runs as root checks root's server. To check a user's server, run the command as that user. Only `--check` uses `--server`, which can name another server on this machine, such as a shared server, by its socket or named pipe. It can't name a server on another machine, because the policy on this machine doesn't apply there.
-
-The command exits with status 1 if a policy exists but cannot be trusted, for example because others can write the file. Rex then locks every feature. With `--check`, it also exits with status 1 if the server doesn't apply the policy, or if the command can't reach the server it should check. If no server is running and you didn't name one, there is nothing to check, and the status is 0. An administrator's install script can use the status to check its work.
-
-| Flag | Description |
-| --- | --- |
-| `--check` | Also check that the running server applies the policy. |
-| `--json` | Output the policy as JSON. |
 
 ### `rex server logs`
 
@@ -1408,7 +1296,6 @@ To enroll a new node without a browser, use a one-time auth key. Pass `--auth-ke
 | `--auth-key-file FILE` | Enroll a new node with the one-time tailscale auth key read from FILE ('-' for stdin). |
 | `--advertise-tag TAG` | Advertise ACL TAG (tag:name) when this call enrolls a new node (repeatable). |
 | `--control-url URL` | Register a node this call starts with the control server at URL, such as Headscale. |
-| `--outbound` | Also let commands and apps on this machine reach tailnet hosts through the node. |
 | `--json` | Output the resulting state as JSON. |
 
 ### `rex server tailscale off`
@@ -1487,15 +1374,15 @@ Start your server at boot and keep it running.
 
 Install a Rex server, locally or remotely.
 
-For local installations, this is only supported on Linux with systemd and Windows systems today. For remote installations, this is only supported when targeting Linux with systemd. On other systems, please refer to the documented installation instructions: https://www.superlogical.com/rex/docs/installation
+For local installations, this is only supported on Linux with systemd and Windows systems today. For remote installations, this is only supported when targeting Linux with systemd. On other systems, please refer to the  documented installation instructions:  https://www.superlogical.com/rex/docs/installation
 
-On Linux, this enables the rex.socket unit and account lingering (if possible), so that Rex starts up automatically on system boot. Root isn't required. If you pass `--user`, the server starts only when you log in and stops when you log out (instead of at boot).
+On Linux, this enables the the rex.socket unit and account lingering (if  possible), so that Rex starts up automatically on system boot. Root isn't required. If you pass `--user`, the server starts only when you log in and stops when you log out (instead of at boot).
 
 On Windows, this creates a Windows Service that runs the server as your account, starting at boot. This requires administrator rights. The command will ask for your Windows password. This is stored with the service, not with Rex. If you pass `--user`, no administrator rights are required and the server starts on account login via a user registry key.
 
 Running this command multiple times is safe (it may overwrite your prior configuration if you are changing it). Running this command after you've ran the package installer is also safe.
 
-With an ssh:// endpoint, the command sets up a server remotely. Each command that is run is output first with confirmation required. Pass `--yes` to automate the whole thing.
+With an ssh:// endpoint, the command sets up a server remotely. Each command that is run is output first with confirmation required. Pass `--yes` to  automate the whole thing.
 
 | Flag | Description |
 | --- | --- |
@@ -1544,15 +1431,13 @@ Load the config file and report what it found. Without PATH, the account's own i
 
 The report covers:
 
-  - where the file is, and whether it exists   - how many keys it binds and unbinds   - how many modes it uses and actions it defines   - the settings in force, and where each came from   - the Program Resume trust rules in force   - the block plugins it declares   - the errors and warnings from loading it
+  - where the file is, and whether it exists   - how many keys it binds and unbinds   - how many modes it uses and actions it defines   - the settings in force, and where each came from   - the Program Resume trust rules in force   - the errors and warnings from loading it
 
 This command only loads the file. It cannot find some mistakes, such as binding an action that neither this file nor the client has, or unbinding a key that nothing was bound to. Those depend on which client is asking, and "rex keymap" reports them.
 
 The file is loaded by this rex binary, so it is checked against the functions and fields this version of Rex knows. A server running a different version may read it differently. "rex keymap" asks the running server instead.
 
 A trust rule names a command that Rex may start again by itself after a restart. Each rule shows its command, the directories it is limited to if it has any, how many flags of the original command it keeps and drops, and whether it resumes a program that sends no report. When the file changed part of a rule, the line that changed it is shown next to that part. Rules that are not in force are listed last, each with the line that left it out.
-
-Each block plugin shows its name, its program, whether it is disabled, and the line that declares it. Its arguments, environment, and settings are left out, because they may hold secrets. This command starts no plugin. An entry with a mistake is left out with a warning, and a server keeps that plugin as it was.
 
 The exit status is 1 if the report includes an error.
 
@@ -1566,7 +1451,7 @@ Make the server read the config file again and tell every client connected to it
 
 The output includes a generation, which counts the times this server has read the file, including reads that failed. A client compares it with the last one it saw to tell whether its keymap is out of date.
 
-If a read fails, the server keeps the keys from the last one that worked. The server also starts, restarts, or stops the block plugins the file declares with rex.plugin, in the background, and its log says what changed. A plugin whose entry has a mistake keeps running as it was. This command reports only problems in the file itself. To find problems that depend on a client's own bindings, use "rex keymap".
+If a read fails, the server keeps the keys from the last one that worked. This command reports only problems in the file itself. To find problems that depend on a client's own bindings, use "rex keymap".
 
 Run this on the server's own machine. It uses the server's local socket, and a remote caller is refused.
 
@@ -1582,11 +1467,7 @@ Show what each key does, as the server resolves it. The server combines three la
 
 Without `--request`, this command sends no bindings or actions of its own. The output is then the config file's bindings alone, and a binding that names an action is not checked against any client's list of actions. Pass a client's own request to see the keymap that client receives. If that request sets server_actions, the output lists the same actions the client receives.
 
-Bindings are listed with the top of each key's stack first, which is the order a client tries them in. A binding in a mode is listed as the config file writes it, such as resize/left, and applies only while a client has that mode active. When there are modes, a table of them follows the bindings.
-
-A binding with a block type applies only while a block of that type has focus. It wins over any other binding of the same key, so these bindings are listed first. Their keys are the characters that you type, so G and g are different keys. The default keys of a block are not listed.
-
-The exit status is 1 if any problem is an error.
+Bindings are listed with the top of each key's stack first, which is the order a client tries them in. A binding in a mode is listed as the config file writes it, such as resize/left, and applies only while a client has that mode active. When there are modes, a table of them follows the bindings. The exit status is 1 if any problem is an error.
 
 | Flag | Description |
 | --- | --- |
@@ -1649,8 +1530,6 @@ List the hosts your home keeps, including changes held for it, and the hosts of 
 
 FROM says which server a host came from, and is left out when your home is this machine. SOURCE is the init.lua line that declares a host, "stored" for a host added with `rex hosts`, or "held" for a host not yet sent to your home.
 
-A paired server, one that a device added with rex pair, is shown as "paired with this device" or "paired with another device". Only a device that has paired with the server can use it. Below the list are the servers this device has paired with that aren't in the host list.
-
 If your home is away, the list shows the hosts it had when it was last reached, and says how long ago that was. Warnings go to standard error.
 
 | Flag | Description |
@@ -1681,8 +1560,6 @@ Change the host called LABEL, ignoring case. Give at least one option. `--endpoi
 
 The change goes to the server the host came from: your home, or this machine. Editing a host declared in init.lua stores a host that takes the declaration's place. The line stays in the file, but no longer has an effect.
 
-If `--endpoint` leaves out a paired server's pair:// endpoint, this device is unpaired from that server, as `rex hosts remove` does.
-
 If the host is your home's and your home is away, the change is held on this machine and sent the next time `rex hosts` reaches your home.
 
 | Flag | Description |
@@ -1698,10 +1575,6 @@ Remove a host.
 Remove the host called LABEL, ignoring case, from the server it came from: your home, or this machine.
 
 Removing a host declared in init.lua hides it. The line stays in the file, but no longer has an effect.
-
-If the host is a server this device has paired with, this device is unpaired from it too. The server still lists this device as paired until it is removed there with rex pair remove.
-
-LABEL may also be the name or pair:// endpoint of a paired server that isn't in the host list, as `rex hosts` shows them. This device is then unpaired from that server.
 
 If the host is your home's and your home is away, the removal is held on this machine and sent the next time `rex hosts` reaches your home.
 
@@ -1894,7 +1767,7 @@ Set up agents such as Claude Code and Codex to use Rex.
 
 This installs two things into each agent: a skill to teach an agent how to use Rex, and a hook (if the agent supports it), to tell the agent at the start of each session the context of its Rex environment.
 
-Both get their behavior and content from the rex CLI, so updating Rex automatically updates the skill in most cases.
+Both get their behavior and content from the rex CLI, so updating Rex  automatically updates the skill in most cases.
 
 All the subcommands are idempotent, or safe to run multiple times.
 
@@ -1929,7 +1802,7 @@ If a skill named rex is already installed and Rex did not install it, it is left
 
 | Flag | Description |
 | --- | --- |
-| `--agent AGENT` | Use only AGENT, which is claude, codex, opencode, pi or agy (repeatable). |
+| `--agent AGENT` | Use only AGENT, which is claude, codex, opencode or pi (repeatable). |
 | `--project` | Set up the current repository instead of your account. |
 | `--dry-run` | Report what would change without changing anything. |
 | `--force` | Replace a skill named rex that Rex did not install. |
@@ -1946,106 +1819,16 @@ Only files and hooks that Rex installed are removed, including older copies of t
 
 | Flag | Description |
 | --- | --- |
-| `--agent AGENT` | Use only AGENT, which is claude, codex, opencode, pi or agy (repeatable). |
+| `--agent AGENT` | Use only AGENT, which is claude, codex, opencode or pi (repeatable). |
 | `--project` | Remove from the current repository instead of your account. |
 | `--dry-run` | Report what would change without changing anything. |
 | `--json` | Print the result as JSON. |
 
-### `rex skill show [AREA]`
+### `rex skill show`
 
-Print the skill that Rex gives agents.
+Print the guide that Rex's skill gives agents.
 
-An agent with the skill installed already knows how to read it. An agent without it can run this command to read the same skill.
-
-With no area, print the table of contents, which gives the rules for every task and lists the areas and the requests each one covers. Every agent reads it. Pass an area, such as hosts, to print only that part of the skill. The areas are run, blocks, clients, hosts, forward, files, api and events.
-
-| Flag | Description |
-| --- | --- |
-| `--full` <span class="row-tags"><span class="api-tag channel">[Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels)</span></span> | Print the whole skill: the table of contents, then every area. |
-
-### `rex microphone`
-
-Send audio to the server machine's microphone.
-
-Send audio to Rex Microphone, a microphone of the server's machine
-
-The session's microphone block plays its owner's audio into Rex Microphone, where any program on the machine can record it. send takes the block over, plays the audio in real time, and gives the block back.
-
-Audio is 16 kHz mono 16-bit PCM: a WAV file in that format, or raw samples on stdin.
-
-```sh
-rex microphone status
-say -o hello.wav --data-format=LEI16@16000 'hello there'
-rex microphone send hello.wav
-rex microphone send --wait hello.wav
-sudo rex microphone install
-rex microphone access
-```
-
-### `rex microphone status`
-
-Show whether Rex Microphone is ready.
-
-| Flag | Description |
-| --- | --- |
-| `-s, --session SESSION` | Use session SESSION. |
-
-### `rex microphone send FILE`
-
-Play a WAV file, or raw PCM from stdin with -, into Rex Microphone.
-
-| Flag | Description |
-| --- | --- |
-| `-s, --session SESSION` | Use session SESSION. |
-| `--wait` | Wait until a program records from Rex Microphone before playing. |
-
-### `rex microphone install`
-
-Install the Rex Microphone driver on this Mac (needs sudo)
-
-Copies the driver from Rex Server's bundle into /Library/Audio/Plug-Ins/HAL and restarts the Mac's audio service to load it, which interrupts audio on the Mac for a moment. Does nothing when the same driver is already installed. Rex for Mac runs this as root from a launch daemon you allow in System Settings.
-
-| Flag | Description |
-| --- | --- |
-| `--from string` | Install the driver bundle at PATH instead of the one in Rex Server's bundle. |
-
-### `rex microphone access`
-
-Ask for Rex Server's permission to use the microphone
-
-macOS asks Rex Server the first time a program in a Rex terminal records, and the program waits until someone answers at the Mac. access asks now instead, and waits for the answer. Run it at the Mac. It prints granted or denied, and exits with status 1 when denied.
-
-### `rex speaker`
-
-Hear what plays on the server machine's speaker.
-
-Hear Rex Speaker, a speaker of the server's machine
-
-The session's speaker block sends what programs on the machine play into Rex Speaker to its owner, such as a phone running Rex. record takes the block over, saves what plays to a WAV file, and gives the block back.
-
-On Linux, Rex Speaker becomes the default output only while its owner listens. On macOS, choose Rex Speaker as the output in a program's settings or in System Settings &gt; Sound.
-
-```sh
-rex speaker status
-rex speaker record --duration 10s answer.wav
-```
-
-### `rex speaker status`
-
-Show whether Rex Speaker is ready.
-
-| Flag | Description |
-| --- | --- |
-| `-s, --session SESSION` | Use session SESSION. |
-
-### `rex speaker record FILE`
-
-Save what plays on Rex Speaker to a WAV file.
-
-| Flag | Description |
-| --- | --- |
-| `--duration DURATION` | Record for DURATION. Defaults to `10s`. |
-| `-s, --session SESSION` | Use session SESSION. |
+An agent with the skill installed reads the guide through the skill. An agent without it can run this command to read the same guide.
 
 ### `rex version`
 

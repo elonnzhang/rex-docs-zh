@@ -135,16 +135,6 @@ if err ~= nil then error(err, 0) end
 Raising an error with `error` fails the action and reports the message to
 whoever ran it.
 
-You can also raise a table with a `message` field, so that Lua code that
-catches it with `pcall` gets the other fields too:
-
-```lua
-error({ code = "no_plan", message = "no plan named demo" })
-```
-
-The action fails with `no plan named demo`. A table without a `message`
-fails with `(error object is a table value)`.
-
 ### Return Values
 
 Whatever `run` returns is the action's result, which the CLI prints as JSON:
@@ -235,8 +225,7 @@ rex.action{
 
 The command in `exec` runs where the Lua is being executed. Within
 a `rex.action`, that is the machine where the configuration file that defines
-the action is. To run it on the host of the action's session instead, use
-[`rex.exec.session`](https://www.superlogical.com/rex/docs/reference/lua.md#rexexecsessionargv-opts).
+the action is.
 
 While an action waits for a command, the server keeps handling keys and
 other actions, so a slow command doesn't hold anything else up. The action

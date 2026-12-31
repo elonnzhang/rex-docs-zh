@@ -63,7 +63,7 @@ Download the newest release for your machine:
 
 <ul>
 {#each download.zips as zip}
-<li><a href={zip.href}>{zip.filename}</a> ({zip.arch})</li>
+<li><a href="https://www.superlogical.com/rex/docs/windows/installation">{zip.filename}</a> ({zip.arch})</li>
 {/each}
 </ul>
 

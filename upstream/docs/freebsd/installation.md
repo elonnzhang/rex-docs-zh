@@ -77,9 +77,9 @@ Run the script again once the channel has a package, and it switches to the
 package.
 
 pkg trusts the Rex repository by the fingerprint of its signing key, in
-`/usr/local/etc/pkg/fingerprints/rex`. The `rex` package installs a fingerprint
-there for each of Rex's keys, so we can ship new keys via ordinary upgrades
-to perform key rotations.
+`/usr/local/etc/pkg/fingerprints/rex`.
+
+If the key changes, run the install script again to trust the new one.
 
 FreeBSD's own repository has an unrelated package also named `rex`, with a
 higher version, so `pkg version` shows Rex as out of date. Ignore it, and
@@ -113,14 +113,10 @@ The `rex` package installs:
 | `/usr/local/etc/rex/accounts.jsonc`     | The login server's accounts. It ships empty, which admits nobody.  |
 | `/usr/local/etc/pam.d/rex-login-server` | The login server's PAM policy                                      |
 | `xterm-rex` terminfo                    | Rex's terminal type, in `/usr/local/share/terminfo`                |
-| `/usr/local/etc/pkg/fingerprints/rex`   | A fingerprint file in `trusted` for each signing key, named for it |
 
 Unlike the Linux packages, it has no SSH fallback, because FreeBSD's
 `/etc/ssh/ssh_config` reads no other files. See
 [Terminfo and SSH](#terminfo-and-ssh).
-
-Removing the package removes the fingerprints too, so it turns the Rex
-repository off. Run the install script again to turn it back on.
 
 Upgrades keep your changes to the accounts file, but replace the PAM
 policy. See [Upgrading on FreeBSD](https://www.superlogical.com/rex/docs/linux/upgrading.md#freebsd). To see the

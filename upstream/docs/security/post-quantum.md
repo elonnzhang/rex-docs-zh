@@ -131,7 +131,7 @@ put in doubt.
 | What's signed | How it's signed | Key |
 | ------------- | --------------- | --- |
 | apt, rpm and pacman packages | OpenPGP | RSA-4096 |
-| Alpine packages and the FreeBSD catalogue | apk's and pkg's own RSA signatures, over SHA-256 | RSA-4096 |
+| Alpine packages and the FreeBSD catalogue | apk's and pkg's own RSA signatures | RSA-4096  |
 | Rex for Windows | Authenticode, through Azure Artifact Signing | Microsoft's |
 | Rex for Mac and the macOS server binary | Developer ID and notarization | Apple's |
 | Rex for Mac updates | Sparkle's Ed25519 signature, with the code signature check | Ed25519 |
@@ -142,16 +142,15 @@ and Sparkle support it.
 ## Verifying the Keys
 
 You can check the keys your system trusts for Rex against the fingerprints
-below. Rex's packages keep them up to date in these places, as
-[Package Contents](https://www.superlogical.com/rex/docs/linux/installation.md#package-contents) explains.
+below. The [install script](https://www.superlogical.com/rex/docs/linux/installation.md) saves them in these places.
 
 | Packages | Where the key goes |
 | -------- | ------------------ |
-| apt | `/usr/share/keyrings/rex-archive-keyring.gpg`, from `rex-archive-keyring` |
+| apt | `/usr/share/keyrings/rex-archive-keyring.gpg`  |
 | dnf, yum and zypper | rpm's keyring, from `https://pkgs.superlogical.com/rex/keys/rex.asc` |
-| pacman | pacman's keyring, from `rex-keyring` |
-| Alpine | `/etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub`, from `rex-keys` |
-| FreeBSD | `/usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8`, from `rex` |
+| pacman | pacman's keyring  |
+| Alpine | `/etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub`  |
+| FreeBSD | `/usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8`  |
 
 ### OpenPGP
 
@@ -215,8 +214,8 @@ each item moves.
 | [TLS](#tls) | Post-quantum key exchange for every TLS connection Rex makes. | Complete |
 | [Built-in Tailscale](#built-in-tailscale) | Post-quantum WireGuard between Tailscale devices. | Complete |
 | [Pairing](https://www.superlogical.com/rex/docs/security/privacy.md#pairing) | A pre-shared key in every pairing tunnel's handshake. | Complete |
-| [SHA-256 Alpine signatures](#signatures) | Alpine packages signed with SHA-256 in place of SHA-1. | Complete |
-| [Key update packages](https://www.superlogical.com/rex/docs/linux/upgrading.md#signing-keys) | Packages that keep Rex's signing keys up to date on your system, so a new key doesn't need the install script. | Complete |
+| [SHA-256 Alpine signatures](#signatures) | Alpine packages signed with SHA-256 in place of SHA-1. | In progress  |
+| Key update packages | Packages that keep Rex's signing keys up to date on your system, so a new key doesn't need the install script. | Planned  |
 | Post-quantum signing key | A post-quantum signing key, installed alongside the RSA key. | Planned |
 | Post-quantum rpm signatures | rpm packages signed with the new key too. | Planned, once the key is widely installed |
 | Other post-quantum package signatures | apt, pacman, Alpine and FreeBSD packages signed with the new key. | Waiting on each package manager |
