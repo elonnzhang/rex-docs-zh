@@ -1954,11 +1954,15 @@ skill 会安装到每个智能体的 skill 目录。部分智能体共用同一�
 
 ### `rex skill show [AREA]`
 
-打印 Rex skill 提供给智能体的指南。
+打印 Rex 提供给智能体的 skill。
 
-已安装该 skill 的智能体会通过 skill 阅读此指南。未安装它的智能体可以运行此命令阅读相同指南。
+已安装该 skill 的智能体已经知道如何阅读它。未安装它的智能体可以运行此命令阅读相同的 skill。
 
-传入一个领域（如 `hosts`），仅打印指南中对应的部分。可选领域包括 `run`、`blocks`、`clients`、`hosts`、`forward`、`files`、`api` 和 `events`。
+不传领域时，打印目录（包含所有任务的规则，以及各领域及其覆盖的请求列表）。每个智能体都会阅读它。传入一个领域（如 `hosts`），仅打印该 skill 中对应的部分。可选领域包括 `run`、`blocks`、`clients`、`hosts`、`forward`、`files`、`api` 和 `events`。
+
+| 选项 | 说明 |
+| --- | --- |
+| `--full` <span class="row-tags"><span class="api-tag channel">[Snapshot](/linux/installation#channels)</span></span> | 打印完整的 skill：先打印目录，再打印每个领域。 |
 
 ### `rex microphone`
 
