@@ -1953,11 +1953,15 @@ Only files and hooks that Rex installed are removed, including older copies of t
 
 ### `rex skill show [AREA]`
 
-Print the guide that Rex's skill gives agents.
+Print the skill that Rex gives agents.
 
-An agent with the skill installed reads the guide through the skill. An agent without it can run this command to read the same guide.
+An agent with the skill installed already knows how to read it. An agent without it can run this command to read the same skill.
 
-Pass an area, such as hosts, to print only that part of the guide. The areas are run, blocks, clients, hosts, forward, files, api and events.
+With no area, print the table of contents, which gives the rules for every task and lists the areas and the requests each one covers. Every agent reads it. Pass an area, such as hosts, to print only that part of the skill. The areas are run, blocks, clients, hosts, forward, files, api and events.
+
+| Flag | Description |
+| --- | --- |
+| `--full` <span class="row-tags"><span class="api-tag channel">[Snapshot](https://www.superlogical.com/rex/docs/linux/installation.md#channels)</span></span> | Print the whole skill: the table of contents, then every area. |
 
 ### `rex microphone`
 

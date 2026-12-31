@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-30T00:10:05.938Z",
+  "syncedAt": "2026-12-30T23:46:03.923Z",
   "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
   "pageCount": 41,
   "pages": [
@@ -260,9 +260,9 @@
       "title": "CLI Commands",
       "url": "https://www.superlogical.com/rex/docs/reference/cli.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/cli",
-      "sha256": "a353854866be737382fd363622c9796f050dfe183ac4a0e95490137af99b0feb",
-      "bytes": 109692,
-      "lines": 2071
+      "sha256": "0c8103cf1b9e98ade056ac91deeedcd0b15d5c1a424dd622d4f5594415c1b64e",
+      "bytes": 110099,
+      "lines": 2075
     },
     {
       "path": "reference/api",
@@ -278,8 +278,8 @@
       "title": "Mac Actions",
       "url": "https://www.superlogical.com/rex/docs/reference/mac-actions.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-actions",
-      "sha256": "8b6bfb4888ab3b76f9e3f13794b612b8017e59d64b4b6f872955e56991f54276",
-      "bytes": 87881,
+      "sha256": "c9b5363b3315cbd2b7018f1226cf9fe8572182a1e76f65479a71cdb3620b248c",
+      "bytes": 87840,
       "lines": 307
     },
     {
@@ -287,8 +287,8 @@
       "title": "Mac Settings",
       "url": "https://www.superlogical.com/rex/docs/reference/mac-settings.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-settings",
-      "sha256": "c0baa423bc43aa58983159cd7f750c41c19faf49d2cab3d8c5a1c1b93b198b3c",
-      "bytes": 80833,
+      "sha256": "a11915897853576396227c017b13f531900c7326e46c00cc2795b94eacea71f4",
+      "bytes": 80674,
       "lines": 574
     },
     {
