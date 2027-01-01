@@ -1,7 +1,7 @@
 {
-  "syncedAt": "2026-12-31T19:33:20.387Z",
+  "syncedAt": "2027-01-01T05:34:20.883Z",
   "sourceBaseUrl": "https://www.superlogical.com/rex/docs",
-  "pageCount": 40,
+  "pageCount": 42,
   "pages": [
     {
       "path": "what-is-rex",
@@ -332,8 +332,8 @@
       "title": "Mac Actions",
       "url": "https://www.superlogical.com/rex/docs/reference/mac-actions.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-actions",
-      "sha256": "5f584e1f798a0a24225f6d865775d08de41a7f52a3d0c6f20245e7cf15df8750",
-      "bytes": 87658,
+      "sha256": "8b0a551002d2fe13c45900af7dfabb2c4ceb864e3dc691d7f08f712bc08d4a54",
+      "bytes": 87795,
       "lines": 307
     },
     {
@@ -341,8 +341,8 @@
       "title": "Mac Settings",
       "url": "https://www.superlogical.com/rex/docs/reference/mac-settings.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/mac-settings",
-      "sha256": "793e57fb6ce77156fbc89e58f2ff45bf46b684db46d291a59bfbe7598e7ad30c",
-      "bytes": 80492,
+      "sha256": "87154140b415d3a9f07299e2fb0a961804da6e24d5b33571c5b55e52d6573e60",
+      "bytes": 80743,
       "lines": 574
     },
     {
@@ -350,8 +350,8 @@
       "title": "iOS Actions",
       "url": "https://www.superlogical.com/rex/docs/reference/ios-actions.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/ios-actions",
-      "sha256": "74f1a4045df64347d8a2b65f99d3ecdd65e6b04b9c0f53ee7b04b5ccb60a068a",
-      "bytes": 36728,
+      "sha256": "aa84c791e29b4e34e8a5fe3bac8a5906274f9b8658c559cb0cb8ff26c8214b3c",
+      "bytes": 36734,
       "lines": 182
     },
     {
@@ -359,9 +359,27 @@
       "title": "iOS Settings",
       "url": "https://www.superlogical.com/rex/docs/reference/ios-settings.md",
       "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/ios-settings",
-      "sha256": "8feb904ad312f066d1e98d6cd40c91031eb8e9978410a0d5d9c2f414f1814280",
-      "bytes": 22044,
+      "sha256": "7e4dafc6d3aa4c6ef10c08998fde0b48cf4345fa2abb4e39e2d52b3e863ef160",
+      "bytes": 22048,
       "lines": 136
+    },
+    {
+      "path": "reference/windows-actions",
+      "title": "Windows Actions",
+      "url": "https://www.superlogical.com/rex/docs/reference/windows-actions.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/windows-actions",
+      "sha256": "4e2fe4699e6a6e335cf35a29896b37e49f3736508588b77e3617ad1f48c6fbdc",
+      "bytes": 117617,
+      "lines": 460
+    },
+    {
+      "path": "reference/windows-settings",
+      "title": "Windows Settings",
+      "url": "https://www.superlogical.com/rex/docs/reference/windows-settings.md",
+      "canonicalUrl": "https://www.superlogical.com/rex/docs/reference/windows-settings",
+      "sha256": "8fd486e0722bf9a0e8386356b35aabee00ded6ed586f3cbc664d2fc485a92850",
+      "bytes": 66575,
+      "lines": 565
     }
   ]
 }

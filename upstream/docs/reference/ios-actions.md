@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/ios-actions
 
 # iOS Actions
 
-This page lists every action in the Rex for iOS command palette. Use the name to run it with `rex do`.
+This page lists every action in the Rex for iOS 1.0.4 command palette. Use the name to run it with `rex do`.
 
 An action that takes arguments lists them in its row. Pass them to `rex do` as `key=value` pairs.
 

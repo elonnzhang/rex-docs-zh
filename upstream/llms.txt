@@ -83,10 +83,15 @@ need only the address.
 
 ## Mac
 
-- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md): This page lists every action in the Rex for Mac command palette. Use the name to bind a key or to run it with rex do.
-- [Mac Settings](https://www.superlogical.com/rex/docs/reference/mac-settings.md): This page lists every setting in Rex for Mac and where to find it.
+- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md): This page lists every action in the Rex for Mac 1.0.2 command palette. Use the name to bind a key or to run it with rex do.
+- [Mac Settings](https://www.superlogical.com/rex/docs/reference/mac-settings.md): This page lists every setting in Rex for Mac 1.0.2 and where to find it.
 
 ## iOS
 
-- [iOS Actions](https://www.superlogical.com/rex/docs/reference/ios-actions.md): This page lists every action in the Rex for iOS command palette. Use the name to run it with rex do.
-- [iOS Settings](https://www.superlogical.com/rex/docs/reference/ios-settings.md): This page lists every setting in Rex for iOS and where to find it.
+- [iOS Actions](https://www.superlogical.com/rex/docs/reference/ios-actions.md): This page lists every action in the Rex for iOS 1.0.4 command palette. Use the name to run it with rex do.
+- [iOS Settings](https://www.superlogical.com/rex/docs/reference/ios-settings.md): This page lists every setting in Rex for iOS 1.0.4 and where to find it.
+
+## Windows
+
+- [Windows Actions](https://www.superlogical.com/rex/docs/reference/windows-actions.md): This page lists every action in the Rex for Windows command palette. Use the name to bind a key or to run it with rex do.
+- [Windows Settings](https://www.superlogical.com/rex/docs/reference/windows-settings.md): This page lists every setting in Rex for Windows and where to find it.
