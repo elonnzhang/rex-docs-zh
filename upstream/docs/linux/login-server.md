@@ -162,11 +162,6 @@ The login server listens only on `/run/rex/login-server.sock`, which only
 root can use. To let people connect from other computers, see
 [Remote Access](https://www.superlogical.com/rex/docs/linux/remote-access.md).
 
-On a machine with a [device policy](https://www.superlogical.com/rex/docs/server/device-policy.md), the login server
-leaves out the listeners that the policy turns off, and logs each one with the
-reason. It always keeps its Unix socket. Like a server, it applies a changed
-policy to its listeners only when it restarts.
-
 ## Starting on Demand
 
 Rex can be paired with systemd to automatically start the login server

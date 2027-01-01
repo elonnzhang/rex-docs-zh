@@ -7,8 +7,6 @@ canonical_url: https://www.superlogical.com/rex/docs/windows/running
 
 在 Windows 上，每个 Rex 服务端只能以单个账户身份登录：即安装该 Windows 服务的账户。[服务端模式](/linux/server-modes)、[共享服务端](/linux/shared-server)和[登录服务端](/linux/login-server)仅适用于 Linux 和 FreeBSD，不适用于 Windows。
 
-如需在你管理的 PC 上禁用 Rex 的远程功能，请参阅[设备策略](/server/device-policy#windows)。
-
 ## 快速开始 {#quickstart}
 
 本节介绍快速上手的推荐配置，特意省略了许多工作原理的细节。建议你详细阅读后续章节以全面了解。

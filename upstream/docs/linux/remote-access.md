@@ -34,9 +34,6 @@ is how Rex decides who gets in. Nothing listens on the network but sshd.
 | Plain HTTP          | `--allow-anonymous`            | Every mode                 | No                 |
 | Another VPN         | `--allow-anonymous`            | Every mode                 | No                 |
 
-An organization can turn off listeners such as Tailscale with a
-[device policy](https://www.superlogical.com/rex/docs/server/device-policy.md).
-
 ## SSH
 
 SSH is installed on almost every network-connected machine already, and
@@ -317,9 +314,6 @@ The NixOS module has options for each listener:
 
 With `socketActivation` on, the module's socket unit also holds the Serve
 socket, so a request through Tailscale Serve starts the server.
-
-To turn these listeners off for every Rex on the machine, set
-`programs.rex.devicePolicy`. See [Device Policy](https://www.superlogical.com/rex/docs/server/device-policy.md#nixos).
 
 ## Windows
 

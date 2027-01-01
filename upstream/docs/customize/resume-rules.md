@@ -183,27 +183,15 @@ rex.set("resume.trust.lazygit", {
 ```
 
 `command` is a list. Its first element is the program's name or an absolute
-path. For a program that goes by more than one name, the first element can
-be a list of names:
+path, and a name such as `lazygit` matches only that name, never a path such
+as `/tmp/x/lazygit`. For a program that goes by more than one name, the first
+element can be a list of names:
 
 ```lua
 rex.set("resume.trust.cursor", {
   command = { { "agent", "cursor-agent" }, "--resume", rex.match.uuid },
 })
 ```
-
-A program may report its absolute path instead of its name, such as
-`/opt/homebrew/bin/codex resume <uuid>`, so that a restart runs its own file.
-A rule that names the path itself is tried first. If none does, a rule that
-names the program by its name, such as the built-in `codex` rule, trusts the
-report too, as long as the path leads to the running program or to a
-launcher of it, such as npm's node script. A path that only ends in the
-right name, such as `/tmp/x/codex`, gets `program_differs`. A relative path,
-such as `./codex`, is never matched by name.
-
-On Windows, the name ignores case and an extension from `PATHEXT`, so
-`C:\Tools\Codex.EXE` counts as `codex`, and the path must start with a drive
-letter.
 
 Each later element is one of these:
 
@@ -378,10 +366,9 @@ never detected.
 - A detected program is detected again once it comes back, so it comes back
   after every restart. Turning `detect` off, or removing the rule, stops that
   at once.
+
 - The program comes back under the rule's name for it, such as `ssh` rather
-  than `/usr/bin/ssh`. A restart runs the file that name found on the `PATH`
-  the program was started with, as for a program that reports. See
-  [Restarted Executable Path](https://www.superlogical.com/rex/docs/features/session-restore.md#restarted-executable-path).
+  than `/usr/bin/ssh`, found on `PATH`.
 
 Only the command line comes back. These never do:
 
@@ -636,9 +623,7 @@ A record that isn't trusted has an `untrusted_reason`:
 | Reason | Description |
 | --- | --- |
 | `no_rule` | No rule names the command. A path outside a `rex.match.under` directory gives this reason. |
-| `program_differs` | The process isn't the program the command starts, or the command starts with a path that leads to another file. |
-| `program_not_found` | No absolute entry of the `PATH` the program was started with holds the program. |
-| `program_in_dir` | Every file that `PATH` finds for the program lies inside the directory it runs in, and none of them is the running program. See [Restarted Executable Path](https://www.superlogical.com/rex/docs/features/session-restore.md#restarted-executable-path). |
+| `program_differs` | The process isn't the program the command starts.  |
 | `wrapped` | The process runs under a program other than a shell, or itself, such as a sandbox. |
 | `flag_not_listed` | The program was started with a flag the rule doesn't list. |
 | `flag_value` | A flag's values don't fit the rule, such as a value for a flag that takes none. |

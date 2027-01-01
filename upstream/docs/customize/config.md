@@ -172,35 +172,3 @@ the command palette, a keybinding, etc.
 
 To run Lua once from top to bottom against a live session, write a separate
 script and run it with `rex do` instead.
-
-## Logging
-
-You can use `rex.log` to write lines to the server's log. You can do this
-at load-time or within callbacks, basically any Lua code.
-
-```lua
-rex.log("hello from init")
-```
-
-```
-INFO  hello from init command="rex server run" component=config source=init.lua:1
-```
-
-Where the logs go:
-
-| Started by | Where to read it |
-| --- | --- |
-| The Mac app or `rex server start` | `rex server logs --follow` |
-| `rex server run` in a terminal | That terminal, on stderr |
-| The systemd user service | `journalctl --user -u rex` |
-| `rex.service` or `rex.socket` | `journalctl -u rex.service`. See [Logs](https://www.superlogical.com/rex/docs/linux/shared-server.md#logs). |
-| OpenRC, on Alpine | `/var/log/rex/server.log` |
-| FreeBSD's rc.d | syslog, in `/var/log/messages` |
-| Windows | `rex server logs --follow`. See [Logs](https://www.superlogical.com/rex/docs/windows/running.md#logs). |
-
-A `debug` line shows only when the server logs at debug, such as one started
-with `rex server start --log-level debug`.
-
-Logging never blocks a key handler. If logging is taking too long for any
-reason, the log is silently dropped. Long log lines are trimmed automatically.
-See [`rex.log`](https://www.superlogical.com/rex/docs/reference/lua.md#rexloglevel-message).

@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/mac-settings
 
 # Mac 设置参考
 
-本页列出了 Rex for Mac 中的每一项设置及其所在位置。任何标记为 [Bleeding Edge](/reference/mac-settings#setting-app-version-update-channel) 的内容均处于该更新通道中，尚未进入 Preview。
+本页列出了 Rex for Mac 中的每一项设置及其所在位置。
 
 <div class="reference-page settings" hidden></div>
 

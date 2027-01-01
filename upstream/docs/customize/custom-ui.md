@@ -179,7 +179,7 @@ The reason is always one of these words:
 | `timeout` | Nobody answered within the timeout. |
 | `no_client` | No Rex app was connected, or every app showing the prompt lost its connection. |
 | `unsupported` | No connected app can show prompts, usually because they're older than the server. |
-| `busy` | Every app that could show the prompt is already showing another one. |
+| `busy` | Every app that could show the prompt is already showing another one.  |
 | `failed` | Anything else. `detail` is a sentence that says what. |
 
 `detail` is `nil` for every reason except `failed`. Its wording can change
@@ -208,9 +208,10 @@ doesn't work in:
 - a function bound directly to a key, as in `rex.bind(key, function() ... end)`
 - a handler registered with [`rex.on`](https://www.superlogical.com/rex/docs/automate/lua-events.md)
 - the top level of the configuration file
-- a function called through `pcall` or `xpcall`
 - an action run by `rex.invoke`
 - a function that a library calls, such as a `table.sort` comparator
+
+- a function called through `pcall` or `xpcall`
 
 There, both functions return `nil` and `failed` without asking anyone. At
 the top level of the configuration file, the call is also reported as a

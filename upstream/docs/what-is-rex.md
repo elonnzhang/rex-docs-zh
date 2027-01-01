@@ -1,9 +1,9 @@
 ---
-title: "What's Rex"
+title: "What's Rex?"
 canonical_url: https://www.superlogical.com/rex/docs/what-is-rex
 ---
 
-# What's Rex
+# What's Rex?
 
 Rex is a new type of terminal. It combines a native terminal app, built around
 the [libghostty](https://ghostty.org) core, with a powerful multiplexer.

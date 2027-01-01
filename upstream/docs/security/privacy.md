@@ -201,12 +201,13 @@ a pairing link is open or any device is paired, the server:
   and a user agent with Rex's version, such as `rex/1.0.2`.
 - Stays connected to two relays from the list. It measures which relays
   are nearest when it first chooses them.
+
 - Connects directly to a paired device over UDP when it can, and asks your
   router to open a port for that with UPnP, NAT-PMP, or PCP.
 
 A device that pairs with a server, or connects to a paired server, does
-the same from its side, through its own Rex server. With no device paired
-and no pairing link open, the server makes none of these connections.
+the same from its side. With no device paired and no pairing link open, the
+server makes none of these connections.
 
 ### Built-in Tailscale
 
@@ -249,10 +250,10 @@ outbound, and Rex needs none of them to work on one machine.
 | `pkgs.superlogical.com` | TCP 443 | Package managers, install script, Nix, WinGet | Installing or updating Rex | Remove Rex's repository |
 | `pkgs.superlogical.com` | TCP 443 | `rex` CLI | [`rex server install ssh://HOST`](#installing-over-ssh) | Don't run it |
 | `dl.superlogical.com` | TCP 443 | Everything that uses `blob.superlogical.com` or `pkgs.superlogical.com` | When either host sends a request on to it | Turn off what sent it |
-| `relays.superlogical.com` | TCP 443 | Rex server | While [pairing](#pairing) is on, about once an hour | [A device policy](#with-a-device-policy) |
-| Each host in the relay list | TCP 443, UDP 3478 | Rex server | While [pairing](#pairing) is on | [A device policy](#with-a-device-policy) |
-| The other paired device | UDP, any port | Rex server | While [pairing](#pairing) is on, when a direct path works | [A device policy](#with-a-device-policy) |
-| Your router | UDP 5351, UDP 1900 | Rex server | While pairing or built-in Tailscale is on | [A device policy](#with-a-device-policy) |
+| `relays.superlogical.com` | TCP 443 | Rex server | While [pairing](#pairing) is on, about once an hour | Don't pair a device  |
+| Each host in the relay list | TCP 443, UDP 3478 | Rex server | While [pairing](#pairing) is on | Don't pair a device  |
+| The other paired device | UDP, any port | Rex server | While [pairing](#pairing) is on, when a direct path works | Don't pair a device  |
+| Your router | UDP 5351, UDP 1900 | Rex server | While pairing or built-in Tailscale is on | Don't pair a device, and leave built-in Tailscale off  |
 | [Tailscale's servers](https://tailscale.com/kb/1082/firewall-ports) | See Tailscale's list | Rex server, Rex for iOS | While [built-in Tailscale](#built-in-tailscale) is on | Off unless you turn it on |
 | `acme-v02.api.letsencrypt.org` | TCP 443 | Rex server | While built-in Tailscale is on, for its HTTPS certificate | Off unless you turn it on |
 | [Apple's servers](https://support.apple.com/en-us/101555) | See Apple's list | Rex for iOS | App Store and TestFlight updates, and [crash reports](#crash-reports-and-analytics) | See [Rex for iOS](#rex-for-ios) |
@@ -276,20 +277,3 @@ that blocks `tailscale.com` blocks pairing.
 
 For built-in Tailscale and Apple, use their own lists, linked in the table.
 They change them without telling us.
-
-### Device Policy
-
-A [device policy](https://www.superlogical.com/rex/docs/server/device-policy.md) turns off endpoints for every Rex
-server on a machine, including the one in Rex for Mac or Rex for Windows:
-
-| Policy key | Stops |
-| ---------- | ----- |
-| `allow_tailscale: false` | Tailscale's servers, Let's Encrypt, and the router, for built-in Tailscale. Not pairing, though its relays are Tailscale's too |
-| `allow_pairing: false` | `relays.superlogical.com`, the relays in its list, the other paired device, and the router, for the server's pairing |
-| `allow_remote_access: false` | All of the above |
-
-A running server stops these within about a minute of the policy turning
-them off. See [Changing the Policy](https://www.superlogical.com/rex/docs/server/device-policy.md#changing-the-policy).
-
-**A policy doesn't stop the rest of the table.** Update checks, release
-notes, package managers, servers you add, and Rex for iOS go on as before.

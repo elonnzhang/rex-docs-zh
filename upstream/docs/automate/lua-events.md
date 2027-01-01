@@ -51,8 +51,6 @@ from inside a handler, is an error.
 | --- | --- |
 | `ctx.session_id` | The session the event happened in. |
 | `ctx.block_id` | The block the event came from, for a block event. |
-| `ctx.client_id` | The client that caused the event. |
-| `ctx.origin` | Always `event`, today. |
 
 API calls inside a handler default to the event's session rather than the one
 the script was started in, so one handler works across every session it hears.

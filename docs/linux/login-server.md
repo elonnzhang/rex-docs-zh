@@ -111,8 +111,6 @@ Alpine 没有 journal，因此在 Alpine 上，日志位于 `/var/log/rex-login-
 
 默认情况下，登录服务端仅监听 `/run/rex/login-server.sock`，该套接字只有 root 才能使用。若要允许人们从其他计算机连接，请参阅[远程访问](/linux/remote-access)。
 
-在配置了[设备策略](/server/device-policy)的机器上，登录服务端会跳过策略所禁用的监听器，并记录每个被禁用的监听器及其原因。它始终会保留其 Unix 套接字。与普通服务端一样，它只会在重启时将变更后的策略应用到监听器上。
-
 ## 按需启动 {#starting-on-demand}
 
 Rex 可以配合 systemd，通过 `rex-login-server.socket` 在客户端连接时自动启动登录服务端，而不是在开机时启动。

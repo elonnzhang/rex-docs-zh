@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/mac-settings
 
 # Mac Settings
 
-This page lists every setting in Rex for Mac and where to find it. Anything tagged [Bleeding Edge](https://www.superlogical.com/rex/docs/reference/mac-settings.md#setting-app-version-update-channel) is on that update channel and not yet in Preview.
+This page lists every setting in Rex for Mac and where to find it.
 
 <div class="reference-page settings" hidden></div>
 

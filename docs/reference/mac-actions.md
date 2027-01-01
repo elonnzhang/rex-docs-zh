@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/mac-actions
 
 # Mac 动作列表
 
-本页列出 Rex for Mac 命令面板中的所有动作。你可以使用动作名称来[绑定按键](/customize/keyboard-shortcuts)或通过 `rex do` 执行。标有 [Bleeding Edge](/reference/mac-settings#setting-app-version-update-channel) 的内容位于该更新渠道，尚未进入 Preview。
+本页列出 Rex for Mac 命令面板中的所有动作。你可以使用动作名称来[绑定按键](/customize/keyboard-shortcuts)或通过 `rex do` 执行。
 
 接受参数的动作会在其对应行中列出参数说明。绑定按键时可通过表传入参数：
 

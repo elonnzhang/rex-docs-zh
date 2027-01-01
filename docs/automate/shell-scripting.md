@@ -14,7 +14,9 @@ rex split -s work -- htop
 rex run -s work --label logs -- tail -f app.log
 ```
 
-如果操作超出连续几条命令的复杂度，建议改用 [Lua 脚本](/automate/lua-scripts)。Lua 可以通过单次服务端连接完成本页中的大部分操作，且无需解析 JSON。不过它无法按名称按键，也无法按标签查找区块，而且读取较长的回滚缓冲区需要多次调用。
+如果操作超出连续几条命令的复杂度，建议改用 [Lua 脚本](/automate/lua-scripts)。Lua 可以通过单次服务端连接完成本页中的大部分操作，且无需解析 JSON。
+
+不过 Lua 无法按名称按键，也无法按标签查找区块，而且读取较长的回滚缓冲区需要多次调用。
 
 ## 跟踪 ID {#keeping-track-of-ids}
 
@@ -93,13 +95,9 @@ rex send -b logs 'make test'
 rex send-key -b logs enter
 ```
 
-`rex send` 不会自动为你按下回车。请在它之后紧跟 `rex send-key enter`，或在文本中包含换行符。如需将文本粘贴并按回车作为同一次输入提交，请传入 `--submit`。这对于向将长输入视为粘贴的程序（例如编程代理）提交长提示词同样有效：
+`rex send` 不会自动为你按下回车。请在它之后紧跟 `rex send-key enter`，或在文本中包含换行符。
 
-```sh
-rex send --submit -b logs 'make test'
-```
-
-它也可以从标准输入读取内容：
+`rex send` 也可以从标准输入读取内容：
 
 ```sh
 printf 'make test\n' | rex send -b logs

@@ -17,9 +17,10 @@ rex run -s work --label logs -- tail -f app.log
 
 For anything beyond a few commands in a row, consider a
 [Lua script](https://www.superlogical.com/rex/docs/automate/lua-scripts.md) instead. Lua can do most of this page
-with one connection to the server and without parsing JSON. It can't press a
-key by name or find a block by its label, and reading a long scrollback takes
-more than one call.
+with one connection to the server and without parsing JSON.
+
+Lua can't press a key by name or find a block by its label, and reading a long
+scrollback takes more than one call.
 
 ## Keeping Track of IDs
 
@@ -106,15 +107,9 @@ rex send-key -b logs enter
 ```
 
 `rex send` doesn't press Enter for you. Follow it with `rex send-key enter`,
-or include the newline in the text. To paste the text and press Enter as one
-piece of input, pass `--submit`. This also submits long prompts to programs
-that treat long input as a paste, such as coding agents:
+or include the newline in the text.
 
-```sh
-rex send --submit -b logs 'make test'
-```
-
-It also reads from stdin:
+`rex send` also reads from stdin:
 
 ```sh
 printf 'make test\n' | rex send -b logs

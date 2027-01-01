@@ -159,11 +159,6 @@ end)
 The function can call any Rex API, such as `rex.session.new_window` above.
 The [Lua API reference](https://www.superlogical.com/rex/docs/reference/lua.md) has the full list.
 
-`ctx` is the same table a [custom action](https://www.superlogical.com/rex/docs/customize/actions.md#the-run-function)
-gets. `ctx.origin` is `key`, and `ctx.client_id` is the client that pressed
-the key. Calls through `rex.client`, such as `rex.client.perform`, act on that
-client.
-
 If the function returns `false` or nothing, Rex tries the next-newest function
 bound to the same key, and sends the key to the focused terminal if none of
 them handle it.

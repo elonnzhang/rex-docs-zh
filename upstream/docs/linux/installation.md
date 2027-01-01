@@ -162,26 +162,6 @@ On Arch, the package creates the `rex` account through
 Upgrades keep your changes to the accounts file and the PAM policy. See
 [Keeping Your Changes](https://www.superlogical.com/rex/docs/linux/upgrading.md#keeping-your-changes).
 
-### Signing Keys
-
-The `rex` package also depends on a package that holds the public
-signing keys for the Rex repository, so an upgrade can ship new keys
-for standard key rotation:
-
-| Package manager | Key package           | Where the keys go                             |
-| --------------- | --------------------- | --------------------------------------------- |
-| apt             | `rex-archive-keyring` | `/usr/share/keyrings/rex-archive-keyring.gpg` |
-| pacman          | `rex-keyring`         | pacman's keyring                              |
-| apk             | `rex-keys`            | `/etc/apk/keys`                               |
-
-dnf and zypper have no key package. The repository file names
-`https://pkgs.superlogical.com/rex/keys/rex.asc` in its `gpgkey` line, and
-they download a new key from there when they first need it.
-
-On Debian and Ubuntu, older installs keep
-`/etc/apt/keyrings/rex-archive-keyring.gpg`, as a link to the packaged
-keyring.
-
 ### The SSH Fallback
 
 `50-rex.conf` sets `TERM` with ssh's `SetEnv` keyword, so what it does
@@ -502,6 +482,7 @@ loginctl enable-linger
 For remote access, `services.rex.tailscale.enable` turns on
 [built-in Tailscale](https://www.superlogical.com/rex/docs/linux/remote-access.md#built-in-tailscale).
 `authKeyFile` needs systemd 250 or later (Fedora 36, Amazon Linux 2023).
+
 The other options, such as `extraListen`, `blockDirs`, and `maxSessions`,
 are described in `home-manager-module.nix`, which comes with the flake.
 

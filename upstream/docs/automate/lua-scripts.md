@@ -53,9 +53,7 @@ rex do -s build ./layout.lua
 
 Scripts have Lua's full standard library, including `io` and `os`, and
 `require` loads other Lua files. The exception is `io.popen` and `os.execute`.
-Use [`rex.exec`](#running-commands) to run commands instead. A few functions
-from later versions of Lua are there too, such as `utf8`. See
-[Extensions to Lua 5.1](https://www.superlogical.com/rex/docs/reference/lua.md#extensions-to-lua-51).
+Use [`rex.exec`](#running-commands) to run commands instead.
 
 Scripts are executed locally where the `rex` CLI is, so security and program
 access is up to you.
@@ -176,36 +174,6 @@ rex.session.new_window{
 `rex.layout.vertical` split the space between two layouts, with the first
 argument giving the first one's share. They can be nested.
 
-## Calling Blocks
-
-`rex.block` is an ergonomic helper to call block methods. It is a
-convenience over direct `rex.block.call` but it is much more readable
-and highly recommended.
-
-`rex.block` returns a handle on one block. You can call a block's methods
-directly on the handle, like an object, with a colon:
-
-```lua
-local tests = rex.block("tests")   -- the block labeled "tests"
-
-tests:write{ data = "make test\r" }
-local status = tests:program_status{}
-tests:close{}
-```
-
-`rex.block()` with no argument is the current block in the context.
-
-An argument to `rex.block` is the block label. This is looked up with
-the same logic as `-b` in the CLI: it can be a human-edited label, a
-short ID, or a full ID. If no block can be found, or more than
-one matches, `rex.block` returns `nil` and an error message.
-
-Once you have a block handle, the label can be changed and the handle
-remains valid.
-
-Within Lua, a handle can go anywhere you use a block ID. For example:
-`rex.session.focus_block{ block_id = tests }`.
-
 ## Sleeping and Waiting
 
 A script often needs to start something and then act on how it ended.
@@ -225,8 +193,8 @@ local ev = rex.wait(
 
 - `event` is the name of the event to wait for.
 - `filter` is optional. A table matches an event whose fields equal the
-  table's. A [block handle](#calling-blocks) in the table matches its block's ID. A
-  function is called with the event and matches when it returns `true`.
+  table's. A function is called with the event and matches when it returns
+  `true`.
 - `timeout` is optional, in seconds. Without it, `rex.wait` waits forever.
 
 `rex.wait` returns two tables, the event and its `ctx`, the same two a
@@ -296,8 +264,7 @@ To use a shell, ask for one: `{ "sh", "-c", line }`.
 
 The command runs on the machine you run `rex do` on. On a Mac,
 `rex -S studio do build.lua` acts on a session on `studio`, but its commands
-run on the Mac. To run one on the session's host instead, see
-[Running on the Session's Host](#running-on-the-sessions-host).
+run on the Mac.
 
 A command that exits with a non-zero status still returns a result. Check
 `r.ok`, or `r.code` for the exact status, and `r.stderr` for what it printed
@@ -336,142 +303,8 @@ handler or timer returns, Rex stops the commands it started. A command started
 at the script's top level runs until the whole script ends. Pass
 `detach = true` for a command that should keep running after that.
 
-Stopping a command also stops the programs it started, such as the `ssh` that
-`git fetch` runs.
-
 To watch a command run, start it in a terminal block instead, as in
 [the example below](#example-run-tests-in-a-split).
-
-### Running on the Session's Host
-
-`rex.exec.session` runs a command on the host of the session the script works
-on, and returns what it printed and how it exited:
-
-```lua
-local r, err = rex.exec.session(
-  { "git", "branch", "--show-current" }, { block = rex.block_id })
-if r == nil then error(err, 0) end
-if not r.ok then error(r.output, 0) end
-```
-
-Rex runs the command in a terminal it creates in the session,
-and closes the terminal when the command exits. The command is run using
-a terminal block that is hidden by default, but while it is running a client
-could manipulate it.
-
-The `block` option starts the command in the working
-directory of the program in that terminal.
-
-Because the program sees a terminal, its output comes back as one string,
-`r.output`, the way the terminal shows it. A program that prints columns in a
-terminal, such as `ls`, still does, so use `ls -1` for one name per line.
-
-The [Lua API reference](https://www.superlogical.com/rex/docs/reference/lua.md#rexexecsessionargv-opts) lists every
-option and field.
-
-## Binary Data
-
-`string.unpack` reads numbers and strings out of binary data. This script
-returns the size of a PNG image:
-
-```lua
--- png.lua
-local f = assert(io.open(rex.args.path, "rb"))
-local header = f:read(24)
-f:close()
-
-local width, height = string.unpack(">I4 I4", header, 17)
-return { width = width, height = height }
-```
-
-```
-$ rex do png.lua path=icon.png
-{"height":64,"width":64}
-```
-
-The first argument is a format that says how each value is stored. Here, `>`
-means big-endian and each `I4` is an unsigned integer of 4 bytes. The last
-argument is the position to start at. `string.pack` does the reverse, and turns
-values into a string of binary data.
-
-Strings are immutable in Lua: every change creates a copy. To efficiently
-change bytes in  place, use a buffer:
-
-```lua
--- red.lua: write a red square as an image, 3 bytes a pixel
-local size  = 64
-local image = buffer.create(size * size * 3)   -- all 0
-for i = 0, #image - 1, 3 do
-  buffer.writeu8(image, i, 255)
-end
-
-local f = assert(io.open("red.ppm", "wb"))
-f:write(string.format("P6 %d %d 255\n", size, size))
-f:write(buffer.tostring(image))
-f:close()
-```
-
-Offsets in a buffer count from 0. Positions in strings and tables count from 1,
-including the one `string.unpack` takes.
-
-The [Lua API reference](https://www.superlogical.com/rex/docs/reference/lua.md#extensions-to-lua-51) lists the formats and
-every buffer function.
-
-## Profiling
-
-The `rex.profile` library can be used to find where slow code exists in
-your Lua scripts. Start a profile, do the slow work, and print the result:
-
-```lua
--- slow.lua
-local function strip(text)
-  local out = ""
-  for c in text:gmatch("%S") do
-    out = out .. c
-  end
-  return out
-end
-
-rex.profile.start()
-for i = 1, 20 do
-  strip(string.rep("make test ", 5000))
-end
-print(rex.profile.stop())
-```
-
-```
-$ rex do slow.lua
-3061 samples in 3.08 s, each for 1 ms
- 92.6%   2836.0 ms  /Users/you/slow.lua:5
-  7.4%    225.0 ms  /Users/you/slow.lua:4
-```
-
-The slowest line comes first. Here it is line 5, because `..` makes a new
-string for every character. Adding each character to a table and joining them
-with `table.concat` at the end is much faster.
-
-A call to a function of Lua or Rex counts for the line that made it. Time spent
-waiting doesn't count, such as in `rex.sleep`, `rex.exec`, or a call to the
-server, so a script that mostly waits has little to show.
-
-The numbers come from checking which line is running about once a millisecond,
-so small ones aren't reliable. Profile at least a second of work before
-comparing lines that are close. Lines next to each other can also be measured
-together, so look at the lines around a slow one too.
-
-In a script with handlers or timers, stop the profile from a timer. This
-profiles whatever the script does in its first ten seconds:
-
-```lua
-rex.profile.start()
-rex.after(10, function()
-  print(rex.profile.stop())
-end)
-```
-
-The configuration file can use `rex.profile` too, such as in a slow action. The
-[Lua API reference](https://www.superlogical.com/rex/docs/reference/lua.md#rexprofilestop) shows how to log the result
-there, and lists every field.
 
 ## Example: Run Tests in a Split
 

@@ -179,9 +179,10 @@ end
 - 直接绑定到按键的函数，例如 `rex.bind(key, function() ... end)`
 - 通过 [`rex.on`](/automate/lua-events) 注册的事件处理器
 - 配置文件的顶层
-- 通过 `pcall` 或 `xpcall` 调用的函数
 - 通过 `rex.invoke` 运行的动作
 - 由库调用的函数，例如 `table.sort` 的比较函数
+
+- 通过 `pcall` 或 `xpcall` 调用的函数
 
 在这些位置，这两个函数都不会询问任何人，而是直接返回 `nil` 和 `failed`。如果在配置文件的顶层调用，还会产生一条警告。如果要从按键发起提问，请定义一个动作，然后将按键绑定到该动作的名称。
 

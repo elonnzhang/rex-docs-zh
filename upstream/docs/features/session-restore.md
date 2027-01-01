@@ -122,38 +122,6 @@ resumed session has its permission checks again.
 A change applies when the server reloads its config. See
 [Resume Rules](https://www.superlogical.com/rex/docs/customize/resume-rules.md) for everything a rule can do.
 
-## Restarted Executable Path
-
-There are three cases that determine the path of the executable on restart:
-
-1. **The program reports its absolute path.** In this case, Rex verifies the
-   path leads to the running process (i.e. follows symlinks for verification
-   only). If it does, then it saves that path and executes it.
-
-2. **The trust rule in Rex uses an absolute path.** In this case, we
-   use this path exactly.
-
-3. **The report is a bare name like `claude`.** This uses PATH lookup
-   which is described in more detail below.
-
-In all cases, you can inspect the executable path in the program
-resume records. If `program_path` is set, that is used. Otherwise,
-the first element of `command` is used (an absolute path).
-
-```json
-{"records":[{"owner":{"pid":81022,"name":"codex"},"program":"codex","program_path":"/opt/homebrew/bin/codex","cwd":"/Users/you/code/app","reported_at":"2026-12-07T18:02:11Z","chosen":true,"trusted":true,"rule":"codex","command":["codex","resume","019a2f7e-5b1c-7d3e-9f40-6a8b2c1d0e57"]}]}
-```
-
-For the bare name (case 3 above), Rex looks the name up in the `PATH`
-the program was started with. Rex keeps track of the environment variables
-when a process is spawned and uses that.
-
-`PATH` entries that aren't absolute, such as `.`, are skipped. On Windows,
-the lookup tries `PATHEXT` like `cmd.exe` does, but never the current
-directory. Programs found by a
-[`detect` rule](https://www.superlogical.com/rex/docs/customize/resume-rules.md#detecting-programs) are looked up
-the same way.
-
 ## When a Program Doesn't Resume
 
 When a program can't resume, its pane comes back as a plain shell, in the
@@ -164,9 +132,6 @@ same directory, as if no program had been saved. That happens when:
 - `init.lua` stopped with an error before it finished loading. Rex trusts
   nothing until it loads in full.
 - The program named its directory, and that directory is gone.
-- The [saved program file](#restarted-executable-path) has been removed,
-  for example because the program was uninstalled, or it can no longer be
-  run. Rex never falls back to the program's name.
 - Rex already tried to resume the same saved program once, for example
   before a crash. It never tries twice.
 - Your shell isn't one Rex can start a program through.
@@ -180,8 +145,6 @@ Some programs are never saved, so nothing resumes after the restart:
 - The run has no session to resume, such as `claude -p`.
 - You quit the program. Its record goes away about 2 seconds after it exits.
 - No rule trusted it when the server stopped.
-- Rex found no file it could trust for the program's name. See
-  [Restarted Executable Path](#restarted-executable-path).
 
 ## Turning It Off
 
@@ -234,15 +197,13 @@ rex block call -b "$REX_BLOCK" program_resume_records
 ```
 
 ```json
-{"records":[{"owner":{"pid":96556,"name":"2.1.332"},"program":"claude","program_path":"/Users/you/.local/bin/claude","cwd":"/Users/you/Developer/superlogical/rex-docs","reported_at":"2026-11-25T22:31:28Z","chosen":true,"trusted":true,"rule":"claude","command":["claude","--resume","4394937c-b07a-4bd5-b6d0-034e7091ff1f","--model","opus"]}]}
+{"records":[{"owner":{"pid":96556,"name":"2.1.332"},"program":"claude","cwd":"/Users/you/Developer/superlogical/rex-docs","reported_at":"2026-11-25T22:31:28Z","chosen":true,"trusted":true,"rule":"claude","command":["claude","--resume","4394937c-b07a-4bd5-b6d0-034e7091ff1f","--model","opus"]}]}
 ```
 
 `chosen` is the record a restart would resume, and `trusted` says whether a
 rule trusts it. For a trusted record, `command` is what a restart runs. When
 the program reported something else, such as a flag your rule drops, the
 record also has `reported_command`, the command as the program sent it.
-`program_path` is the [file a restart runs](#restarted-executable-path) for
-the command's program.
 
 An untrusted record has an `untrusted_reason` instead:
 
@@ -255,9 +216,7 @@ An untrusted record has an `untrusted_reason` instead:
 | `word_excepted`     | The program was started with a subcommand the rule lists in `except`, such as `run` in `crush run`. |
 | `extra_argument`    | A detected program's command line has an argument the rule doesn't name. |
 | `flags_differ`      | The command goes on past a rule without flags, or a saved command has a flag the rule now drops. |
-| `program_differs`   | The process that reported isn't the program the command starts, or the reported path leads to another file. |
-| `program_not_found` | No absolute entry of the program's `PATH` holds the program. |
-| `program_in_dir`    | Every file `PATH` finds for the program is inside the directory it runs in, and none is the running program. |
+| `program_differs`   | The process that reported isn't the program the command starts.  |
 | `wrapped`           | The program runs under another program that isn't a shell.   |
 | `launch_unreadable` | Rex couldn't read how the program was started.               |
 | `config_incomplete` | `init.lua` stopped with an error before it finished loading. |
@@ -274,12 +233,9 @@ It logs the program's name and never the command:
 ```
 
 `reason` is one of `not_trusted`, `settings_incomplete`, `dir_gone`,
-`program_gone`, `program_unusable`, `already_tried`, `shell_unsupported`,
-`program_resume_off`, or `unknown_source`, which means a newer Rex saved
-the program in a way this one can't check. `program_gone` means the saved
-program file no longer exists, usually because the program was uninstalled,
-and `program_unusable` means it exists but can't be run. A program that was
-never saved logs nothing.
+`already_tried`, `shell_unsupported`, `program_resume_off`, or
+`unknown_source`, which means a newer Rex saved the program in a way this
+one can't check. A program that was never saved logs nothing.
 
 For a server started by `rex server start` or the Mac app, read the log
 with `rex server logs`. For the systemd user service, run

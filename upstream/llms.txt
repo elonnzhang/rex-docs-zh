@@ -20,7 +20,7 @@ through Discord, which confirms the person is a member of the server, and
 then asks them to allow the client. Clients that support MCP authorization
 need only the address.
 
-- [What's Rex](https://www.superlogical.com/rex/docs/what-is-rex.md): Rex is a new type of terminal. It combines a native terminal app, built around the libghostty core, with a powerful multiplexer.
+- [What's Rex?](https://www.superlogical.com/rex/docs/what-is-rex.md): Rex is a new type of terminal. It combines a native terminal app, built around the libghostty core, with a powerful multiplexer.
 - [Installation](https://www.superlogical.com/rex/docs/installation.md): Rex for macOS and iOS, and the Linux, FreeBSD and Windows server, are available to everyone. Rex for Windows is in beta and available to members of the Rex Discord.
 
 ## Features
@@ -61,17 +61,12 @@ need only the address.
 - [Shared Server](https://www.superlogical.com/rex/docs/linux/shared-server.md): The shared server is one Rex server that runs as the rex system account, as rex.service. Members of the rex group can connect to it, and every program they start runs as rex. It’s the simplest server…
 - [Login Server](https://www.superlogical.com/rex/docs/linux/login-server.md): The login server lets several people use Rex on one machine, each as their own operating system account, with their own files and permissions. It’s the server mode to use when people shouldn’t share…
 - [Remote Access](https://www.superlogical.com/rex/docs/linux/remote-access.md): This page documents how you access your servers remotely once you have Rex Server installed and running. On Linux or FreeBSD, Rex Server listens only on Unix sockets on that machine by default. On…
-- [Device Policy](https://www.superlogical.com/rex/docs/server/device-policy.md): A device policy lets an administrator turn off features of Rex on machines it manages, such as Tailscale, all network access, etc. An administrator sets it with a file, a macOS configuration profile,…
 - [Upgrading](https://www.superlogical.com/rex/docs/linux/upgrading.md): You can upgrade Rex using your standard package manager that you installed with. If you used the install.sh script, running that again is also safe; it merely detects and invokes your package manager.
 
 ## References
 
-- [CLI Commands](https://www.superlogical.com/rex/docs/reference/cli.md): This page lists every public rex command and flag. See The CLI for how to use them. Anything tagged Snapshot is on the snapshot channel and not yet in preview.
-- [Server API Methods](https://www.superlogical.com/rex/docs/reference/api.md): This page lists every method in the control API. See Server API for how to call them. Anything tagged Snapshot is on the snapshot channel and not yet in preview.
-- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md): This page lists every action in the Rex for Mac command palette. Use the name to bind a key or to run it with rex do. Anything tagged Bleeding Edge is on that update channel and not yet in Preview.
-- [Mac Settings](https://www.superlogical.com/rex/docs/reference/mac-settings.md): This page lists every setting in Rex for Mac and where to find it. Anything tagged Bleeding Edge is on that update channel and not yet in Preview.
-- [iOS Actions](https://www.superlogical.com/rex/docs/reference/ios-actions.md): This page lists every action in the Rex for iOS command palette. Use the name to run it with rex do.
-- [iOS Settings](https://www.superlogical.com/rex/docs/reference/ios-settings.md): This page lists every setting in Rex for iOS and where to find it.
+- [CLI Commands](https://www.superlogical.com/rex/docs/reference/cli.md): This page lists every public rex command and flag. See The CLI for how to use them.
+- [Server API Methods](https://www.superlogical.com/rex/docs/reference/api.md): This page lists every method in the control API. See Server API for how to call them.
 - [Rex Lua API](https://www.superlogical.com/rex/docs/reference/lua.md): This page lists the full Lua API Rex exposes. Rex’s own API is all in the global rex table. Rex runs Lua 5.1 with the full standard library, including io, os, and require. The one exception is…
 - [Events](https://www.superlogical.com/rex/docs/reference/events.md): Rex emits an event whenever something changes: a window opens, a terminal changes directory, a program exits, a session is destroyed. Events can be handled in Lua with rex.on and rex.wait, or…
 
@@ -85,3 +80,13 @@ need only the address.
 
 - [Discord](https://www.superlogical.com/rex/docs/community/discord.md): The Rex Discord is where people who use Rex ask questions, share what they’ve built, and send feedback to the Superlogical team.
 - [Community MCP](https://www.superlogical.com/rex/docs/community/community-mcp.md): Rex documentation, the changelog, and current and past discussions from the Rex Discord are available to agents as an MCP server.
+
+## Mac
+
+- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions.md): This page lists every action in the Rex for Mac command palette. Use the name to bind a key or to run it with rex do.
+- [Mac Settings](https://www.superlogical.com/rex/docs/reference/mac-settings.md): This page lists every setting in Rex for Mac and where to find it.
+
+## iOS
+
+- [iOS Actions](https://www.superlogical.com/rex/docs/reference/ios-actions.md): This page lists every action in the Rex for iOS command palette. Use the name to run it with rex do.
+- [iOS Settings](https://www.superlogical.com/rex/docs/reference/ios-settings.md): This page lists every setting in Rex for iOS and where to find it.
