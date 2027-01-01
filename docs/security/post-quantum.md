@@ -82,7 +82,7 @@ Rex 应用目前的签名均为传统签名算法。
 | 签名对象 | 签名方式 | 密钥 |
 | -------- | -------- | ---- |
 | apt、rpm 和 pacman 软件包 | OpenPGP | RSA-4096 |
-| Alpine 软件包和 FreeBSD 目录 | apk 和 pkg 自身的 RSA 签名（基于 SHA-256） | RSA-4096 |
+| Alpine 软件包和 FreeBSD 目录 | apk 和 pkg 自身的 RSA 签名 | RSA-4096 |
 | Rex for Windows | Authenticode，通过 Azure Artifact Signing | Microsoft 托管 |
 | Rex for Mac 与 macOS 服务端二进制文件 | Developer ID 与公证（Notarization） | Apple 托管 |
 | Rex for Mac 更新 | Sparkle 的 Ed25519 签名，并配合代码签名校验 | Ed25519 |
@@ -91,15 +91,15 @@ Rex 应用目前的签名均为传统签名算法。
 
 ## 验证密钥 {#verifying-the-keys}
 
-你可以将系统信任的 Rex 密钥与下方的指纹进行比对。如[软件包内容](/linux/installation#package-contents)所述，Rex 的软件包会在以下位置保持这些密钥为最新：
+你可以将系统信任的 Rex 密钥与下方的指纹进行比对。[安装脚本](/linux/installation)会将这些密钥保存在以下位置：
 
 | 软件包格式 | 密钥存放位置 |
 | ---------- | ------------ |
-| apt | `/usr/share/keyrings/rex-archive-keyring.gpg`，来自 `rex-archive-keyring` |
+| apt | `/usr/share/keyrings/rex-archive-keyring.gpg` |
 | dnf、yum 和 zypper | rpm 密钥环，来自 `https://pkgs.superlogical.com/rex/keys/rex.asc` |
-| pacman | pacman 密钥环，来自 `rex-keyring` |
-| Alpine | `/etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub`，来自 `rex-keys` |
-| FreeBSD | `/usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8`，来自 `rex` |
+| pacman | pacman 密钥环 |
+| Alpine | `/etc/apk/keys/hello@superlogical.com-33cd23a8.rsa.pub` |
+| FreeBSD | `/usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8` |
 
 ### OpenPGP {#openpgp}
 
@@ -159,8 +159,8 @@ cat /usr/local/etc/pkg/fingerprints/rex/trusted/hello@superlogical.com-33cd23a8
 | [TLS](#tls) | 为 Rex 建立的每一个 TLS 连接启用后量子密钥交换。 | 已完成 |
 | [内置 Tailscale](#built-in-tailscale) | Tailscale 设备之间启用后量子 WireGuard。 | 已完成 |
 | [配对](/security/privacy#pairing) | 在每条配对隧道的握手中加入预共享密钥。 | 已完成 |
-| [SHA-256 Alpine 签名](#signatures) | Alpine 软件包改用 SHA-256 签名以替代 SHA-1。 | 已完成 |
-| [密钥更新包](/linux/upgrading#signing-keys) | 在系统上自动保持 Rex 签名密钥最新的软件包，使更换密钥无需重新运行安装脚本。 | 已完成 |
+| [SHA-256 Alpine 签名](#signatures) | Alpine 软件包改用 SHA-256 签名以替代 SHA-1。 | 进行中 |
+| 密钥更新包 | 在系统上自动保持 Rex 签名密钥最新的软件包，使更换密钥无需重新运行安装脚本。 | 计划中 |
 | 后量子签名密钥 | 与 RSA 密钥并行安装一把后量子签名密钥。 | 计划中 |
 | 后量子 rpm 签名 | 同时使用新密钥对 rpm 软件包签名。 | 计划中，待新密钥广泛安装后实施 |
 | 其他后量子软件包签名 | 使用新密钥对 apt、pacman、Alpine 和 FreeBSD 软件包签名。 | 等待各包管理器支持 |

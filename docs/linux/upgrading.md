@@ -83,8 +83,6 @@ rex server status
 
 在 Alpine 上，`VERSION` 为完整版本号，例如 `0.1.0-r0`。`apk info -e -v rex` 可查看当前已安装的版本。
 
-在 FreeBSD 上，用于签名 Rex 软件源的密钥随 `rex` 软件包一同分发，因此 `pkg lock rex` 也会一并锁定密钥。如果在锁定期间 Rex 更换了签名密钥，pkg 将不再信任该软件源，详情请参阅[签名密钥](#signing-keys)。
-
 ## 保留自定义修改 {#keeping-your-changes}
 
 升级会保留你对以下文件的修改：
@@ -110,9 +108,9 @@ rex server status
 
 ## 签名密钥 {#signing-keys}
 
-Rex 软件包内置了用于签名 Rex 软件源的公钥，以便通过日常软件包更新获取新密钥。这使得 Superlogical 可以在正式使用新密钥签名发布之前提前很久分发它，从而以最小的影响完成常规密钥轮换。
+安装脚本会保存用于签名 Rex 软件源的公钥。升级 Rex 软件包本身不会获取新密钥。
 
-**如果你不定期升级 Rex，可能会错过新的签名密钥。** 一旦发生这种情况，包管理器将不再信任我们的软件源：apt 会报 `NO_PUBKEY`，pacman 会提示密钥未知，apk 会报 `UNTRUSTED signature`，pkg 会报 `No trusted public keys found`。要解决此问题，请使用安装时的同一 `--channel` 重新运行安装脚本。它会保存当前密钥，然后升级 Rex。
+**如果 Rex 切换至新的签名密钥，包管理器将不再信任我们的软件源。** apt 会报 `NO_PUBKEY`，pacman 会提示密钥未知，apk 会报 `UNTRUSTED signature`，pkg 会报 `No trusted public keys found`。要解决此问题，请使用安装时的同一 `--channel` 重新运行安装脚本。它会保存当前密钥，然后升级 Rex。
 
 在 RHEL 及其衍生发行版以及 openSUSE 上，无人值守更新无法自动接受新密钥。dnf-automatic 会因 `GPG check FAILED` 失败，`zypper -n` 会拒绝该软件源。请导入密钥以解决此问题：
 
@@ -181,10 +179,6 @@ sudo rm /usr/local/bin/rex
 卸载软件包会停止并禁用其服务和 socket，从而终止共享服务端上的所有会话。来自 AUR 的 `rex-bin` 不会自动执行此操作，因此请先自行停止并禁用它们。详见 [Arch Linux](/linux/installation#arch-linux)。
 
 卸载软件包会保留 `/var/lib/rex` 和 `rex` 账户，因此重新安装软件包时会沿用共享服务端的数据。在 FreeBSD 上，它会保留 `/var/db/rex` 以及 `/etc/rc.conf` 中的设置。
-
-如果安装脚本安装了密钥包（`rex-archive-keyring`、`rex-keyring` 或 `rex-keys`），卸载 `rex` 会保留该密钥包，以便包管理器仍能校验 Rex 软件源。如果该密钥包仅作为 `rex` 的依赖项安装，`apk del rex` 会一并卸载它，之后的 `apt autoremove` 也会将其移除。如需保留，请在卸载 `rex` 之前运行 `sudo apt-mark manual rex-archive-keyring` 或 `apk add rex-keys`。
-
-在 FreeBSD 上，密钥包含在 `rex` 软件包自身中，因此卸载它会通过 `/usr/local/etc/pkg/repos/rex.conf` 中的 `enabled: no` 关闭 Rex 软件源。重新运行安装脚本即可重新启用。
 
 安装脚本与其他安装标签页中的命令配置的是同一个软件源，因此可以在它们之间自由切换。在 Alpine 上，脚本会将软件源写入 `/etc/apk/repositories.d/rex.list`，而 **Alpine** 标签页会将其添加到 `/etc/apk/repositories`。请只保留其中一处。
 

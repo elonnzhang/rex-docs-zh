@@ -22,8 +22,6 @@ canonical_url: https://www.superlogical.com/rex/docs/linux/remote-access
 | 明文 HTTP | `--allow-anonymous` | 所有模式 | 否 |
 | 其他 VPN | `--allow-anonymous` | 所有模式 | 否 |
 
-组织可以通过[设备策略](/server/device-policy)禁用 Tailscale 等监听器。
-
 ## SSH
 
 几乎所有联网机器都已经安装了 SSH，你可以使用现有的 SSH 凭据连接到 Rex。这是远程访问 Rex 推荐的起步方式。
@@ -223,8 +221,6 @@ NixOS 模块为每种监听器都提供了对应的选项：
 | `services.rex.loginServer.allowAnonymous` | 登录服务端的明文 HTTP 监听器 |
 
 启用 `socketActivation` 后，模块的套接字单元也会托管 Serve 套接字，因此通过 Tailscale Serve 发来的请求同样可以启动服务端。
-
-若要为这台机器上的所有 Rex 禁用这些监听器，请设置 `programs.rex.devicePolicy`。详见[设备策略](/server/device-policy#nixos)。
 
 ## Windows
 

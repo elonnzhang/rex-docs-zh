@@ -168,20 +168,6 @@ Rex 在三个通道上发布版本：
 
 升级会保留你对账户文件和 PAM 策略的修改。详见[保留自定义修改](/linux/upgrading#keeping-your-changes)。
 
-### 签名密钥 {#signing-keys}
-
-`rex` 软件包还依赖一个用于存放 Rex 仓库公钥签名密钥的软件包，以便通过正常升级分发新密钥、完成常规密钥轮换：
-
-| 包管理器 | 密钥包 | 密钥存放位置 |
-| --- | --- | --- |
-| apt | `rex-archive-keyring` | `/usr/share/keyrings/rex-archive-keyring.gpg` |
-| pacman | `rex-keyring` | pacman 的密钥环 |
-| apk | `rex-keys` | `/etc/apk/keys` |
-
-dnf 和 zypper 没有独立的密钥包。仓库文件在 `gpgkey` 行中指定了 `https://pkgs.superlogical.com/rex/keys/rex.asc`，它们会在首次需要时自动从该地址下载新密钥。
-
-在 Debian 和 Ubuntu 上，旧版本安装会保留 `/etc/apt/keyrings/rex-archive-keyring.gpg`，它是指向打包密钥环的符号链接。
-
 ### SSH 回退机制 {#the-ssh-fallback}
 
 `50-rex.conf` 使用 ssh 的 `SetEnv` 关键字设置 `TERM`，因此实际行为取决于你的 OpenSSH 版本：

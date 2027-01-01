@@ -45,7 +45,7 @@ rex do - < layout.lua                         # 标准输入（stdin）
 rex do -s build ./layout.lua
 ```
 
-脚本可以使用 Lua 的完整标准库，包括 `io` 和 `os`，也可以通过 `require` 加载其他 Lua 文件。例外是 `io.popen` 和 `os.execute`，请改用 [`rex.exec`](#running-commands) 来运行命令。此外也包含来自更高版本 Lua 的少量函数，例如 `utf8`。请参阅 [Lua 5.1 扩展](/reference/lua#extensions-to-lua-51)。
+脚本可以使用 Lua 的完整标准库，包括 `io` 和 `os`，也可以通过 `require` 加载其他 Lua 文件。例外是 `io.popen` 和 `os.execute`，请改用 [`rex.exec`](#running-commands) 来运行命令。
 
 脚本在你运行 `rex` CLI 的本地机器上执行，因此安全性和程序访问权限由你自己掌控。
 
@@ -149,28 +149,6 @@ rex.session.new_window{
 
 `rex.layout.block` 表示单个区块。`rex.layout.horizontal` 和 `rex.layout.vertical` 会在两个布局之间拆分空间，第一个参数表示第一部分所占的比例。它们可以嵌套使用。
 
-## 调用区块 {#calling-blocks}
-
-`rex.block` 是一个用于调用区块方法的便捷辅助函数。它是直接调用 `rex.block.call` 的简化封装，但可读性高得多，强烈推荐使用。
-
-`rex.block` 返回单个区块的句柄（handle）。你可以像对象一样使用冒号直接在句柄上调用区块的方法：
-
-```lua
-local tests = rex.block("tests")   -- 标签为 "tests" 的区块
-
-tests:write{ data = "make test\r" }
-local status = tests:program_status{}
-tests:close{}
-```
-
-不带参数的 `rex.block()` 表示上下文中的当前区块。
-
-传入 `rex.block` 的参数是区块目标。它的查找逻辑与 CLI 中的 `-b` 相同：可以是人工编辑的标签、短 ID 或完整 ID。如果找不到匹配的区块，或者匹配到多个区块，`rex.block` 会返回 `nil` 和一条错误消息。
-
-获取区块句柄后，即使更改了标签，该句柄仍然有效。
-
-在 Lua 中，任何接受区块 ID 的地方都可以直接使用句柄。例如：`rex.session.focus_block{ block_id = tests }`。
-
 ## 休眠与等待 {#sleeping-and-waiting}
 
 脚本通常需要先启动某项任务，然后根据其结束方式执行后续操作。
@@ -189,7 +167,7 @@ local ev = rex.wait(
 ```
 
 - `event` 是要等待的事件名称。
-- `filter` 是可选的。传入表时，会匹配字段值与该表相等的事件，表中的[区块句柄](#calling-blocks)会匹配其区块 ID；传入函数时，会用事件调用该函数，并在其返回 `true` 时视为匹配。
+- `filter` 是可选的。传入表时，会匹配字段值与该表相等的事件；传入函数时，会用事件调用该函数，并在其返回 `true` 时视为匹配。
 - `timeout` 是可选的超时时间，单位为秒。省略时，`rex.wait` 会一直等待下去。
 
 `rex.wait` 会返回两个表：事件本身及其 `ctx`，与[处理函数](/automate/lua-events)收到的两个参数相同。如果先达到超时时间，则返回 `nil` 和 `"timeout"`。
@@ -240,7 +218,7 @@ end
 
 命令以列表形式传入：首先是程序，然后是它的每个参数。不会经过 shell 解析，因此包含空格的路径或来自 `rex.args` 的值无需加引号转义。如果要使用 shell，请显式指定：`{ "sh", "-c", line }`。
 
-命令在你运行 `rex do` 的机器上执行。在 Mac 上，`rex -S studio do build.lua` 作用于 `studio` 上的会话，但其中的命令是在 Mac 上运行的。如果想改为在会话所在主机上运行命令，请参阅[在会话所在主机上运行](#running-on-the-sessions-host)。
+命令在你运行 `rex do` 的机器上执行。在 Mac 上，`rex -S studio do build.lua` 作用于 `studio` 上的会话，但其中的命令是在 Mac 上运行的。
 
 即使命令以非零状态码退出，仍会返回一个结果对象。请检查 `r.ok`（或通过 `r.code` 获取确切状态码），并通过 `r.stderr` 查看标准错误输出。只有在命令根本无法运行（例如未安装该程序）时，`rex.exec` 才会返回 `nil` 和错误消息。
 
@@ -270,114 +248,7 @@ local r = h:wait()
 
 命令的生命周期与其启动所在的脚本部分相同。当处理函数或定时器返回时，Rex 会停止它启动的命令。在脚本顶层启动的命令会一直运行到整个脚本结束。如果希望命令在之后继续运行，请传入 `detach = true`。
 
-停止命令时，也会一并停止它启动的子程序，例如 `git fetch` 所运行的 `ssh`。
-
 如果想直接观看命令运行过程，请改为在终端区块中启动它，参见[下方示例](#example-run-tests-in-a-split)。
-
-### 在会话所在主机上运行 {#running-on-the-sessions-host}
-
-`rex.exec.session` 会在脚本所作用会话的所在主机上运行命令，并返回其输出内容和退出方式：
-
-```lua
-local r, err = rex.exec.session(
-  { "git", "branch", "--show-current" }, { block = rex.block_id })
-if r == nil then error(err, 0) end
-if not r.ok then error(r.output, 0) end
-```
-
-Rex 会在会话中创建一个终端来运行该命令，并在命令退出后关闭该终端。该命令在默认隐藏的终端区块中运行，不过在它运行期间，客户端仍有可能对其进行操作。
-
-`block` 选项会让命令在该终端中程序当前的工作目录下启动。
-
-由于程序看到的是终端，其输出会作为单个字符串 `r.output` 返回，与终端显示的内容一致。在终端中按列输出内容的程序（例如 `ls`）仍会按列输出，因此如需每行一个名称，请使用 `ls -1`。
-
-[Lua API 参考](/reference/lua#rexexecsessionargv-opts)列出了所有选项和字段。
-
-## 二进制数据 {#binary-data}
-
-`string.unpack` 可从二进制数据中读取数字和字符串。以下脚本返回 PNG 图片的尺寸：
-
-```lua
--- png.lua
-local f = assert(io.open(rex.args.path, "rb"))
-local header = f:read(24)
-f:close()
-
-local width, height = string.unpack(">I4 I4", header, 17)
-return { width = width, height = height }
-```
-
-```
-$ rex do png.lua path=icon.png
-{"height":64,"width":64}
-```
-
-第一个参数是描述各值存储方式的格式字符串。这里，`>` 表示大端序，每个 `I4` 表示一个 4 字节的无符号整数。最后一个参数是起始位置。`string.pack` 的作用相反，会将值打包为二进制数据字符串。
-
-Lua 中的字符串是不可变的：每次修改都会创建一份副本。要高效地原地修改字节，请使用缓冲区（buffer）：
-
-```lua
--- red.lua: 将一个红色正方形写入图片，每像素 3 字节
-local size  = 64
-local image = buffer.create(size * size * 3)   -- 全部初始化为 0
-for i = 0, #image - 1, 3 do
-  buffer.writeu8(image, i, 255)
-end
-
-local f = assert(io.open("red.ppm", "wb"))
-f:write(string.format("P6 %d %d 255\n", size, size))
-f:write(buffer.tostring(image))
-f:close()
-```
-
-缓冲区中的偏移量从 0 开始计数。字符串和表中的位置则从 1 开始计数，包括 `string.unpack` 接受的位置参数。
-
-[Lua API 参考](/reference/lua#extensions-to-lua-51)列出了所有格式以及全部 buffer 函数。
-
-## 性能分析 {#profiling}
-
-`rex.profile` 库可用于找出 Lua 脚本中运行缓慢的代码。启动分析、执行慢操作，然后打印结果：
-
-```lua
--- slow.lua
-local function strip(text)
-  local out = ""
-  for c in text:gmatch("%S") do
-    out = out .. c
-  end
-  return out
-end
-
-rex.profile.start()
-for i = 1, 20 do
-  strip(string.rep("make test ", 5000))
-end
-print(rex.profile.stop())
-```
-
-```
-$ rex do slow.lua
-3061 samples in 3.08 s, each for 1 ms
- 92.6%   2836.0 ms  /Users/you/slow.lua:5
-  7.4%    225.0 ms  /Users/you/slow.lua:4
-```
-
-最慢的行排在最前面。这里第 5 行最慢，因为 `..` 每次都会为每个字符创建一个新字符串。改为将每个字符加入表中，最后用 `table.concat` 拼接会快得多。
-
-调用 Lua 或 Rex 函数的开销会算在发起调用的那一行上。等待所花费的时间不计入在内，例如 `rex.sleep`、`rex.exec` 或调用服务端的时间，因此大部分时间都在等待的脚本几乎不会显示什么数据。
-
-这些数字来自大约每毫秒一次的行号采样，因此较小的数值并不可靠。在比较耗时接近的行之前，请先分析至少一秒钟的工作量。相邻的行也可能会被一起统计，因此也要一并查看慢行周围的代码。
-
-在带有处理函数或定时器的脚本中，请从定时器中停止性能分析。以下代码会分析脚本在最初十秒内的所有活动：
-
-```lua
-rex.profile.start()
-rex.after(10, function()
-  print(rex.profile.stop())
-end)
-```
-
-配置文件中也可以使用 `rex.profile`，例如用于分析缓慢的动作。[Lua API 参考](/reference/lua#rexprofilestop)展示了如何在那里记录结果，并列出了所有字段。
 
 ## 示例：在分屏中运行测试 {#example-run-tests-in-a-split}
 

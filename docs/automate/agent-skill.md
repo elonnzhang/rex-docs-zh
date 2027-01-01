@@ -35,7 +35,7 @@ $ rex skill setup
 Claude Code
   skill  created      ~/.claude/skills/rex
 
-Codex, OpenCode, Pi, Antigravity CLI
+Codex, OpenCode, Pi
   skill  created      ~/.agents/skills/rex
 
 ...
@@ -47,8 +47,6 @@ Start a new agent session inside Rex to use it.
 
 - **技能（skill）** 教会智能体有哪些 `rex` 命令以及何时使用它们。它会从已安装的 `rex` 中读取指南，因此升级 Rex 后无需重新运行 setup，智能体就能了解最新内容。
 - **钩子（hook）** 在每次会话开始时告知智能体它正在 Rex 中运行，以及它位于哪个会话和哪个终端，从而避免花费时间或 token 去自行查找。
-
-Antigravity CLI 的钩子不会直接指明终端，因为当你恢复对话（可能是在另一个窗格中）时，Antigravity CLI 不会重新运行该钩子。它会改为指示智能体从 shell 中读取 `REX_BLOCK`。
 
 Rex 会将其钩子添加到智能体的设置文件中，并保持文件的其余部分不变。再次运行 setup 会将已是最新状态的项目报告为 `unchanged`，并更新旧版 Rex 安装的内容。
 
@@ -80,7 +78,6 @@ Rex 通过智能体的配置目录（例如 `~/.claude`）或 `PATH` 中的程�
 | Codex | `codex` | `~/.agents/skills/rex` | `~/.codex/hooks.json` |
 | OpenCode | `opencode` | `~/.agents/skills/rex` | 不支持 |
 | Pi | `pi` | `~/.agents/skills/rex` | 不支持 |
-| Antigravity CLI | `agy` | `~/.agents/skills/rex` | `~/.gemini/config/hooks.json` |
 
 Rex 会遵循用于更改智能体目录的环境变量，例如 `CLAUDE_CONFIG_DIR` 和 `CODEX_HOME`。
 
@@ -139,4 +136,4 @@ Run "rex skill setup" to install or update the skill.
 | `unreadable` | 无法读取文件。 |
 | `unsupported` | 该智能体不支持此项内容，例如在不支持钩子的智能体上安装钩子。 |
 
-如果智能体看起来不知道自己运行在 Rex 中，请检查它的会话是否在运行 `rex skill setup` 之后启动，因为钩子只在会话启动时运行。在 Codex 中，请检查是否已通过 `/hooks` 批准钩子。在 Claude Code 中，请检查是否已信任该文件夹。在 Antigravity CLI 中，请检查 `hooks.json` 中是否含有注释或尾随逗号——如果存在这些内容，Antigravity CLI 会忽略文件中的所有钩子，而且在你移除它们之前，`rex skill setup` 也无法更新那里的 Rex 钩子。
+如果智能体看起来不知道自己运行在 Rex 中，请检查它的会话是否在运行 `rex skill setup` 之后启动，因为钩子只在会话启动时运行。在 Codex 中，请检查是否已通过 `/hooks` 批准钩子。在 Claude Code 中，请检查是否已信任该文件夹。

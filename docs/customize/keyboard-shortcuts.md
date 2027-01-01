@@ -130,8 +130,6 @@ end)
 
 该函数可以调用任何 Rex API，如上例中的 `rex.session.new_window`。完整列表请参阅 [Lua API 参考](/reference/lua)。
 
-`ctx` 与[自定义动作](/customize/actions#the-run-function)收到的表相同。`ctx.origin` 为 `key`，`ctx.client_id` 为按下该按键的客户端。通过 `rex.client` 发出的调用（例如 `rex.client.perform`）会作用于该客户端。
-
 如果函数返回 `false` 或不返回值，Rex 会继续尝试绑定在同一按键上的次新函数；如果所有函数都未处理该按键，则将其发送给当前聚焦的终端。
 
 函数绑定没有名称，因此不会出现在命令面板中，也无法通过 CLI 运行。对于希望通过多种方式调用的操作，请定义一个[自定义动作](/customize/actions)并将按键绑定到该动作。

@@ -139,31 +139,3 @@ rex.action{
 这段代码定义了 `scratch` 动作，但在通过命令面板、按键绑定等方式实际触发该动作之前，不会执行其中调用 `rex.session.new_window` 的回调函数。
 
 如果想针对正在运行的会话一次性从上到下运行一段 Lua 代码，请单独编写一个脚本并使用 `rex do` 来运行。
-
-## 日志 {#logging}
-
-你可以使用 `rex.log` 向服务端日志写入内容。在加载时或回调函数中（基本上是任何 Lua 代码中）都可以调用它。
-
-```lua
-rex.log("hello from init")
-```
-
-```
-INFO  hello from init command="rex server run" component=config source=init.lua:1
-```
-
-日志的输出位置如下：
-
-| 启动方式 | 查看位置 |
-| --- | --- |
-| Mac 应用或 `rex server start` | `rex server logs --follow` |
-| 在终端中运行 `rex server run` | 该终端的标准错误输出（stderr） |
-| systemd 用户服务 | `journalctl --user -u rex` |
-| `rex.service` 或 `rex.socket` | `journalctl -u rex.service`。请参阅[日志](/linux/shared-server#logs)。 |
-| Alpine 上的 OpenRC | `/var/log/rex/server.log` |
-| FreeBSD 的 rc.d | syslog，位于 `/var/log/messages` |
-| Windows | `rex server logs --follow`。请参阅[日志](/windows/running#logs)。 |
-
-`debug` 级别的日志仅在服务端以调试级别记录日志时才会显示，例如通过 `rex server start --log-level debug` 启动的服务端。
-
-写日志不会阻塞按键处理程序。如果由于任何原因导致写日志耗时过长，该条日志会被静默丢弃。过长的日志行会自动截断。请参阅 [`rex.log`](/reference/lua#rexloglevel-message)。

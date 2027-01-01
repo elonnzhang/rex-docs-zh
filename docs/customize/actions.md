@@ -113,14 +113,6 @@ if err ~= nil then error(err, 0) end
 
 使用 `error` 抛出错误会使动作执行失败，并将错误消息报告给调用方。
 
-你也可以抛出一个包含 `message` 字段的表，以便使用 `pcall` 捕获它的 Lua 代码能同时获取其他字段：
-
-```lua
-error({ code = "no_plan", message = "no plan named demo" })
-```
-
-该动作会以 `no plan named demo` 失败。不包含 `message` 字段的表会以 `(error object is a table value)` 失败。
-
 ### 返回值 {#return-values}
 
 `run` 返回的任何内容都会作为该动作的结果，CLI 会将其打印为 JSON：
@@ -202,7 +194,7 @@ rex.action{
 }
 ```
 
-`exec` 中的命令会在执行 Lua 的位置运行。在 `rex.action` 中，那就是定义该动作的配置文件所在的机器。如果要在动作所属会话的主机上运行命令，请改用 [`rex.exec.session`](/reference/lua#rexexecsessionargv-opts)。
+`exec` 中的命令会在执行 Lua 的位置运行。在 `rex.action` 中，那就是定义该动作的配置文件所在的机器。
 
 在动作等待命令完成期间，服务端仍会继续处理按键和其他动作，因此慢命令不会阻塞其他操作。该动作仍有 30 秒的完成时限，并且它启动的任何命令都会在动作返回时被停止。如果希望命令继续运行，请使用 [`rex.exec.start`](/reference/lua#rexexecstartargv-opts) 并设置 `detach = true`。
 

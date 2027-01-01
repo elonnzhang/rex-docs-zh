@@ -55,8 +55,8 @@ end)
 | `window_closed` | 关闭了窗口。 | `window_id` |
 | `window_label_changed` | 窗口被重命名。 | `window_id`, `label` |
 | `active_window_changed` | 另一个窗口成为当前活动窗口。 | `window_id` |
-| `block_created` | 创建了区块。 | `block_id`, `creator_name`, `flavor`, `label` |
-| `block_closed` | 关闭了区块。 | `block_id`, `creator_name`, `flavor`, `label`, `reason` |
+| `block_created` | 创建了区块。 | `block_id` |
+| `block_closed` | 关闭了区块。 | `block_id` |
 | `block_owner_changed` | 区块的所有者发生变化。 | `block_id`, `owner`, `previous`, `reason` |
 | `session_label_changed` | 会话被重命名。 | `label` |
 | `session_view_changed` | 会话布局发生任何变化。 | `revision` |
@@ -66,8 +66,6 @@ end)
 | `creator_changed` | 会话可创建的区块类型发生变化。 | |
 
 `session_view_changed` 几乎会跟随此表中的所有其他事件一起触发，因为大多数事件都会改变布局。你可以处理它以响应任何结构性变化，并调用 `rex.session.view` 获取新布局。
-
-在 `block_closed` 中，`label` 是区块关闭前的标签。`reason` 在客户端关闭区块、其浮动层或窗口时为 `request`；在区块自行关闭时（如终端中的程序退出）为 `exit`；在会话被销毁或服务端停止时为 `session`。较新的服务端可能会增加更多原因值，因此遇到未知值时应按 `request` 处理。较旧的服务端在 `block_created` 和 `block_closed` 这两个事件中仅发送 `block_id`。
 
 在 `block_owner_changed` 中，`owner` 和 `previous` 是客户端 ID，没有所有者时对应字段不存在。`reason` 为 `create`、`take`、`request`、`disown`、`lost`、`disconnect` 或 `restore`。较新的服务端可能会增加更多原因值。区块关闭时不会触发此事件。
 

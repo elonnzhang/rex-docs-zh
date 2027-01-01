@@ -114,7 +114,6 @@ export default defineConfig({
           { text: '共享服务端', link: '/linux/shared-server' },
           { text: '登录服务端', link: '/linux/login-server' },
           { text: '远程访问', link: '/linux/remote-access' },
-          { text: '设备策略', link: '/server/device-policy' },
           { text: '升级指南', link: '/linux/upgrading' },
         ],
       },

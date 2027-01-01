@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 # 服务端 API 方法
 
-本页列出了控制 API 中的所有方法。有关调用方式，请参阅[服务端 API](/automate/server-api)。任何标记为 [Snapshot](/linux/installation#channels) 的内容均位于 snapshot 通道，尚未进入 preview。
+本页列出了控制 API 中的所有方法。有关调用方式，请参阅[服务端 API](/automate/server-api)。
 
 <div class="reference-page methods" hidden></div>
 
@@ -21,13 +21,13 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | `block_id` |  | 要关闭的区块。可以是已分离的区块。传入此字段或 `window_id`，不要同时传入。 |
 | `window_id` |  | 要关闭其当前聚焦区块的窗口。不必是活动窗口。传入此字段或 `block_id`，不要同时传入。 |
 | `keep_last` |  | 若为 true，则当它是窗口中（包括浮动层在内）最后一个区块时直接失败而不是关闭它。对已分离区块无效。 |
-| `undoable_for_secs` |  | 保留该区块的秒数，以便调用方客户端使用 `client.undo_close` 将其恢复。当用户手动关闭区块时传入此值。设为 0 或省略时会立即关闭。无论请求多少秒，服务端最多保留 600 秒。仅对附加到该会话的客户端，以及位于窗口中且已启动的区块生效。 |
+| `undoable` |  | 若为 true，则将该区块保留约一分钟，以便调用方客户端使用 `client.undo_close` 将其恢复。当用户手动关闭区块时传入此值。仅对附加到该会话的客户端，以及位于窗口中且已启动的区块生效。 |
 
 请恰好传入 `block_id` 和 `window_id` 中的一个。同时传入或都不传会导致调用失败，并返回 `bad_request`。
 
-区块关闭时，服务端会发送 `reason` 为 `request` 的 `block_closed` 事件。如果它是所在窗口的最后一个区块，窗口也会一并关闭，服务端会发送 `window_closed` 事件。
+区块关闭时，服务端会发送 `block_closed` 事件。如果它是所在窗口的最后一个区块，窗口也会一并关闭，服务端会发送 `window_closed` 事件。
 
-如果 `undoable_for_secs` 大于零，且调用方是附加到该会话的客户端，服务端会将该区块从所有窗口中移除但保持其继续运行，最多保留指定的秒数（上限 600 秒），以便 `client.undo_close` 将其放回。视图会立即更新，而 `block_closed` 事件仅在该区块被真正释放时才会到达。不在任何窗口中或仍在启动中的区块仍会立即关闭。
+如果 `undoable` 为 true，且调用方是附加到该会话的客户端，服务端会将该区块从所有窗口中移除但保持其继续运行约一分钟，以便 `client.undo_close` 将其放回。视图会立即更新，而 `block_closed` 事件仅在该区块被真正释放时才会到达。不在任何窗口中或仍在启动中的区块仍会立即关闭。
 
 如果 `keep_last` 为 true，且该区块是所在窗口中（包括浮动层中的区块）仅剩的区块，调用会失败并返回 `bad_request`，不会关闭任何内容。
 
@@ -49,11 +49,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 客户端只能发送 `key`、`paste`、`mouse`、`wheel` 和 `focus` 事件。所有其他事件类型仅由服务端发送。`paste` 事件的 `payload` 为 `{"text": "..."}`，`focus` 事件的 `payload` 为 `{"action": "in"}` 或 `{"action": "out"}`。
 
-粘贴是否会提交取决于程序本身。如果程序启用了括号粘贴模式（bracketed paste），文本会被包裹在标记中送达，换行符保留在文本内；否则每个换行符都会变成回车符，从而提交该行。如需在任何情况下都一步完成粘贴并提交，请通过 `block.method` 调用终端的 `input` 方法，参数为 `{"parts": [{"paste": "echo hello"}, {"key": "enter"}]}`。先发 paste 事件再发 key 事件需要两次调用，期间可能混入其他输入。
-
-绑定到按键的 Lua 函数不会收到此事件。如需让它们优先处理按键，请改用 `client.key`。
-
-`key` 事件会执行该区块绑定到此按键的操作，与 `client.key` 相同。
+该事件会直接发送到区块，因此 Lua 按键绑定不会看到它。如需让按键绑定优先处理按键，请改用 `client.key`。
 
 在同一条连接上，`block.event` 调用会与 `client.key` 按顺序逐个执行，以确保区块按你发送的顺序接收事件。
 
@@ -98,10 +94,6 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 方法的 `actions` 是用户可对区块执行的操作，例如在 Rex.app 的命令面板中选择某项或按下某个按键。执行某项操作时会使用该操作的 `args` 调用对应方法；这些 `args` 是固定值，而不像 `client.keymap` 为操作列出的 `args` 那样是模式（schema）。
 
-由区块插件提供的创建器会在 `plugin` 中列出插件名称。当插件不可用时，该创建器仍会留在列表中，并带有说明原因的 `availability`（例如 `plugin_crashed`），此时用它创建区块会失败并返回 `block_unavailable`。Rex 内置的创建器不含这两个字段。
-
-此列表可能在服务端运行期间发生变化。每当变化时，所有已连接的客户端都会收到包含新 `generation` 的 `block_creators_changed` 事件。当该编号大于你当前持有的编号时，以及每次重新连接后，请再次调用此方法。
-
 ## client
 
 ### `client.action`
@@ -111,7 +103,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | 字段 | 必填 | 描述 |
 | --- | --- | --- |
 | `action` | 是 | 操作的完整名称，例如 `dev_layout` 或 `com.superlogical.terminal.reset`。`client.keymap` 会列出这些名称。 |
-| `args` |  | 操作的参数，为 JSON 对象。无参数时请省略，对于具有固定参数的区块操作也必须省略。如果缺少区块操作所需的参数，区块可以向用户询问这些参数。 |
+| `args` |  | 操作的参数，为 JSON 对象。无参数时请省略，对于创建器声明的操作也必须省略。 |
 | `origin` |  | 触发该请求的来源：`key`、`palette` 或 `api`（默认）。操作通过 `ctx.origin` 读取它。其他值视为 `api`，但传入 `script` 会导致调用失败并返回 `bad_request`。 |
 | `session_id` |  | 该操作作用的会话。对于区块操作为必填项。配置文件操作可省略，此时没有默认会话。 |
 | `block_id` |  | 该操作作用的区块。除非设置了 `server`，否则默认为该会话当前聚焦的区块。需要同时传入 `session_id`。 |
@@ -120,11 +112,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 `action` 决定要运行的内容。不含点号的名称（例如 `dev_layout`）是配置文件通过 `rex.action` 定义的操作；包含点号的名称（例如 `com.superlogical.terminal.reset`）是区块的操作或方法，以其创建器命名。`client.keymap` 会在 `actions` 中列出所有名称。
 
-区块方法（例如 `com.superlogical.terminal.write`）从 `args` 获取参数；自身不带参数的操作（例如 `com.superlogical.fs.rename`）也是如此。
-
-如果区块操作具有固定参数，传入其他参数的请求会失败并返回 `bad_request`，请改用其方法名称。如果向对应方法不接受参数的操作（例如 `com.superlogical.terminal.reset`）传入参数，请求同样会失败。
-
-如果区块操作请求省略了该操作所需的参数，区块可以向用户询问这些参数。例如，`com.superlogical.fs.rename` 会打开一个文本输入框用于输入新名称。回复不会等待用户输入。如果希望改为返回错误，请使用 `block.method`。
+区块操作（例如 `com.superlogical.terminal.reset`）具有固定参数，因此带 `args` 调用会失败并返回 `bad_request`。区块方法（例如 `com.superlogical.terminal.write`）从 `args` 获取参数。
 
 如果 `args` 不是对象，调用会失败并返回 `bad_request`。`null` 等价于省略。
 
@@ -183,19 +171,15 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 在每条连接上，`client.key`、`client.action`、`block.event` 以及改变焦点或布局的方法会按到达顺序逐个执行，以保证按键顺序与发送顺序一致。
 
-如果用户将此精确按键绑定到了该类型区块的某个操作（例如 `com.superlogical.fs.rename`），按键会直接送达区块，任何 Lua 函数都不会看到它。其他按键会先交给当前客户端脚本中绑定到此按键的 Lua 函数，再交给配置文件中的 Lua 函数；如果都没有接管该按键，则送达区块。
+按键会先交给当前客户端脚本中绑定到此按键的 Lua 函数，再交给配置文件中的 Lua 函数；如果都没有接管该按键，则送达区块。
 
-送达区块的按键会执行该区块绑定到它的操作。服务端会在本连接的最近一次 `client.keymap` 请求、当前客户端脚本、配置文件以及区块默认按键中查找绑定。打开了文本输入框的区块也可以直接将该按键作为文本输入处理。
-
-如果按键调用了区块的方法，本调用会等待该方法返回。如果该方法失败，本调用会以相同的错误失败。
-
-只有绑定到 Lua 函数的按键才会送达 Lua，且仅在按下或重复触发时送达；其他所有按键都会跳过 Lua。`client.keymap` 会将这些按键报告为 `client.key.forward` 的绑定。
+只有绑定到 Lua 函数的按键才会送达 Lua，且仅在按下或重复触发时送达；其他所有按键都会直接送达区块。`client.keymap` 会将这些按键报告为 `client.key.forward` 的绑定。
 
 如果没有 Lua 函数接管该按键且会话没有聚焦区块，按键会被丢弃。调用仍会成功，但 `handled` 为 false。
 
 发送按键序列时，请等到序列输入完成后，再将最后一个按键作为 `key`、前面的按键放入 `prefix`（例如 `["ctrl+b"]`）一并发送。服务端不会在请求之间记住按键状态。
 
-带 `prefix` 的按键只会送达绑定到该精确序列的函数，并且总是优先于区块自身的绑定。不带 `prefix` 的按键只会送达绑定到该单个按键的函数。
+带 `prefix` 的按键只会送达绑定到该精确序列的函数。不带 `prefix` 的按键只会送达绑定到该单个按键的函数。
 
 如果没有函数接管按键序列，只有 `key` 会继续送达区块；`prefix` 中的按键绝不会送达区块。
 
@@ -220,7 +204,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 每个层的 `name` 会成为其绑定和相关警告中的 `source`。如果名称为空、包含冒号，或与任一列表中的其他层重名，调用会失败并返回 `bad_request`。
 
-键位映射始终属于调用方客户端。`client_id` 是可选的，但如果传入则必须指向调用方客户端，否则调用会失败并返回 `bad_request`。旧版服务端接受的顶层 `bindings` 列表也会导致 `bad_request`，请改用 `defaults` 中的层来发送这些绑定。
+键位映射始终属于调用方客户端，因此包含 `client_id` 的请求会失败并返回 `bad_request`。旧版服务端接受的顶层 `bindings` 列表也会导致 `bad_request`，请改用 `defaults` 中的层来发送这些绑定。
 
 按键序列（例如先按 `ctrl+b` 再按 `c`）在 `keys` 中表示为 `["ctrl+b", "c"]`。配置文件中写作 `ctrl+b>c`，但结果中总是分开列出各按键。服务端不会拆分 `ctrl+b>c` 这样的元素，而是将其视为无法识别的按键。
 
@@ -260,7 +244,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 当 `actions` 非空时，服务端会在检查前加入自身的操作：配置文件用 `rex.action` 定义的操作、所有区块方法以及所有区块操作。绑定到这些操作不会被报告为未知。
 
-参数错误的绑定会被保留，并附带警告。绑定到区块方法时，传入的参数必须符合该方法的输入模式（不传等价于 `{}`）。绑定到区块操作或没有输入模式的方法时，不得传入参数。有一个例外：如果区块操作与其方法同名，则带 `block_type` 的绑定可以传入符合该方法输入模式的参数。
+参数错误的绑定会被保留，并附带警告。绑定到区块方法时，传入的参数必须符合该方法的输入模式（不传等价于 `{}`）。绑定到区块操作或没有输入模式的方法时，不得传入参数。
 
 绑定到配置文件操作时，如果该操作声明了 `args` 模式，参数必须与之匹配。客户端自身的操作不会被检查，因为客户端会自行检查其参数。
 
@@ -273,10 +257,6 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 要在绑定旁边显示与其相关的诊断信息，请将其 `action`、`key` 和 `mode` 与绑定的对应字段匹配。
 
 只要请求未变且 `config.instance_id` 和 `config.hash` 均匹配，客户端就可以继续复用缓存的结果。请在每次调用 `client.set_script` 后，以及每次收到 `hash` 与缓存不同的 `keymap_changed` 事件后重新调用此方法。
-
-`config.hash` 覆盖服务端区块类型的操作与默认按键以及配置文件。如果插件改变了它们（例如新增了区块类型），你会收到 `keymap_changed` 事件。
-
-如果在等待结果期间收到 `keymap_changed` 事件，请比较其 `hash` 与结果中的 `config.hash`。如果两者不同，结果可能已过期，请重新调用此方法。
 
 ### `client.list`
 
@@ -345,13 +325,9 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 `client_perform_requested` 事件要求此客户端为另一个客户端的 `client.perform` 请求执行自身的一项操作。请以相同方式回复。`result` 为操作的返回值或 `null`。
 
-`client_prompt_requested` 事件要求此客户端为调用了 `rex.ui` 的操作或调用了 `session.prompt` 的区块向用户显示提问。用户回答后请回复：输入文本时将 `result` 设为 `{"text": "..."}`，选择项目时设为 `{"ids": ["..."]}`，关闭提示时设为 `{"cancelled": true}`。提示不接受的结果（例如未提供的 ID）会导致调用失败并返回 `bad_request`，提示会继续等待。如果无法显示提示，请将 `error.code` 设为 `not_supported`。
+`client_prompt_requested` 事件要求此客户端为调用了 `rex.ui` 的操作向用户显示提问。用户回答后请回复：输入文本时将 `result` 设为 `{"text": "..."}`，选择项目时设为 `{"ids": ["..."]}`，关闭提示时设为 `{"cancelled": true}`。提示不接受的结果（例如未提供的 ID）会导致调用失败并返回 `bad_request`，提示会继续等待。如果无法显示提示，请将 `error.code` 设为 `not_supported`。
 
-当某个提示仍处于打开状态时，可能会收到另一个 `client_prompt_requested` 事件。你可以同时显示两者、保留新提示直到第一个提示关闭，或者将新提示回复为 `error.code` 设为 `conflict`。如果没有其他应用可以应答，脚本或区块会收到应用繁忙的提示。请不要为了腾出位置而关闭当前已打开的提示。
-
-带有 `block_id` 的提示来自区块，原因是用户通过此客户端在该区块中执行了操作。其他客户端不会收到该提示。你可以自行决定提示的显示位置，例如紧邻该区块、在区块所在窗口内，或覆盖整个应用。如果你未显示该区块，可以回复 `not_supported`。
-
-服务端会将不含 `block_id` 的提示发送给所有能够显示它的已连接应用，因此同一提示可能同时在多个设备上打开。首个回复（或取消）会在所有设备上结束该提示，其他应用随后会收到带各自 `call_id` 的 `client_prompt_ended` 事件。无论该事件的 `reason` 是什么，都请关闭提示。之后的回复会失败并返回 `not_found`。
+服务端会将提示发送给所有能够显示它的已连接应用，因此同一提示可能同时在多个设备上打开。首个回复（或取消）会在所有设备上结束该提示，其他应用随后会收到带各自 `call_id` 的 `client_prompt_ended` 事件。无论该事件的 `reason` 是什么，都请关闭提示。之后的回复会失败并返回 `not_found`。
 
 同时传入 `result` 和 `error` 或都不传会导致失败并返回 `bad_request`。对于没有结果的调用，请发送 `"result": null`。
 
@@ -373,7 +349,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | --- | --- | --- |
 | `label` | 是 | 要设置的标签，例如 `studio`。空字符串会移除标签。最多 64 字节，不得包含控制字符。 |
 
-标签始终属于发送此请求的客户端。`client_id` 是可选的，但如果传入则必须指向该客户端，否则调用会失败并返回 `bad_request`。
+标签始终属于发送此请求的客户端。包含 `client_id` 的请求会失败并返回 `bad_request`。
 
 服务端会在校验前去除 `label` 两端的空白字符，因此仅包含空格的标签会移除当前标签。
 
@@ -395,7 +371,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | --- | --- | --- |
 | `scripts` | 是 | 要加载的全部 Lua 源码，按顺序执行。它们会替换此前加载的所有脚本。空列表会卸载全部脚本。 |
 
-脚本属于当前客户端，并应用于它附加到的所有会话。包含 `session_id` 的请求会失败并返回 `bad_request`。`client_id` 是可选的，但如果传入则必须指向调用方客户端，否则调用会失败并返回 `bad_request`。
+脚本属于当前客户端，并应用于它附加到的所有会话。包含 `session_id` 或 `client_id` 的请求会失败并返回 `bad_request`。
 
 如果脚本存在语法错误、抛出错误或加载耗时超过 5 秒，调用会失败并返回 `bad_request`，此前加载的脚本会继续运行。
 
@@ -413,11 +389,11 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 本调用会重新打开调用方在任意会话中最近一次仍可撤销的关闭操作。每个客户端在整个服务端范围内维护一条关闭历史，再次调用会继续重新打开更早的一项。不支持重做。
 
-仅当关闭操作传入了大于零的 `undoable_for_secs` 时才能撤销。`block.close`、`session.close_window` 和 `session.destroy` 均接受该参数。用户手动关闭某项时请传入允许撤销的秒数，服务端最多保留 600 秒。未传入该参数的关闭操作无法撤销。
+仅当关闭操作传入了设为 true 的 `undoable` 时才能撤销。`block.close`、`session.close_window` 和 `session.destroy` 均接受该参数。用户手动关闭某项时请传入它。未传入该参数的关闭操作无法撤销。
 
-当已附加的客户端使用 `block.close` 关闭区块或使用 `session.close_window` 关闭窗口并传入 `undoable_for_secs` 时，服务端会将这些区块移出所有窗口并保持其继续运行，最多保留该时长，仅在真正释放区块时才发送 `block_closed`。离开会话会立即释放该客户端在该会话中保留的区块。
+当已附加的客户端使用 `block.close` 关闭区块或使用 `session.close_window` 关闭窗口并传入 `undoable` 时，服务端会将这些区块移出所有窗口并保持其继续运行约一分钟，仅在真正释放区块时才发送 `block_closed`。离开会话会立即释放该客户端在该会话中保留的区块。
 
-当已附加的客户端使用 `session.destroy` 销毁会话并传入 `undoable_for_secs` 时，服务端会将整个会话隐藏保留该时长。撤销该操作会以相同 ID 和原状在会话列表的原有位置恢复该会话。服务端会发送 `session_created` 事件，且除非它位于末尾，否则还会跟发 `session_moved` 事件。包括调用方在内没有任何客户端附加到该会话，其区块也没有所有者：请像新会话一样重新附加。调用方在销毁前该会话内原本可撤销的关闭操作仍可通过再次调用本方法来撤销，其他客户端的则会被释放。
+当已附加的客户端使用 `session.destroy` 销毁会话并传入 `undoable` 时，服务端会将整个会话隐藏保留约一分钟。撤销该操作会以相同 ID 和原状在会话列表的原有位置恢复该会话。服务端会发送 `session_created` 事件，且除非它位于末尾，否则还会跟发 `session_moved` 事件。包括调用方在内没有任何客户端附加到该会话，其区块也没有所有者：请像新会话一样重新附加。调用方在销毁前该会话内原本可撤销的关闭操作仍可通过再次调用本方法来撤销，其他客户端的则会被释放。
 
 区块会回到它们原来的位置，保留相同的区块、分栏、图层和窗口 ID，并归调用方所有。已关闭的窗口会回到窗口顺序中的原有位置。
 
@@ -425,7 +401,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 关闭操作已通过 `block_closed` 结束了区块的数据流，请重新打开这些数据流。
 
-如果没有可重新打开的内容，调用会失败并返回 `not_found`。`client_id` 是可选的，但如果传入则必须指向调用方客户端，否则调用会失败并返回 `bad_request`。
+如果没有可重新打开的内容，调用会失败并返回 `not_found`。包含 `client_id` 的请求会失败并返回 `bad_request`。
 
 ## data
 
@@ -439,7 +415,6 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 | `block_id` | 是 | 提供数据的区块。 |
 | `data_ref_id` | 是 | 要打开的区块数据源名称，例如 `terminal`。 |
 | `subprotocol` |  | 数据连接将使用的子协议，例如 `rex.data.terminal.v1`。若设置，票据仅对使用该子协议的连接有效。 |
-| `channel_nonce` |  | 数据连接将使用的通道随机数，为 1 到 18446744073709551615 之间的十进制数字。省略则由服务端选取。将流转发给自己客户端的服务端应传入该客户端的随机数。 |
 
 连接必须已通过 `session.attach` 或 `session.bootstrap` 附加到 `session_id`，仅调用 `session.attach_all` 是不够的。如果连接未附加，调用会失败并返回 `conflict`。
 
@@ -459,7 +434,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/api
 
 ### `focus_history.reverse`
 
-`server.focus_history.reverse` 的旧名称，新代码应改为调用后者。两者功能完全相同。
+按调用方主体执行的焦点变更历史向后回退。
 
 | 字段 | 必填 | 描述 |
 | --- | --- | --- |
@@ -593,83 +568,11 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 `diagnostics` 仅列出文件本身的问题。依赖客户端的问题（例如绑定到某个客户端不存在的操作）会改由 `client.keymap` 报告。
 
-加载完成后，所有已连接的客户端都会收到包含新 `generation` 和 `hash` 的 `keymap_changed` 事件。如果加载启动、重启或停止了任何插件，该事件可能需要几秒钟才会到达。如果客户端最近一次 `client.keymap` 结果具有相同的 `hash` 且来自同一服务端进程（即相同的 `instance_id`），则可以保留其键位映射。
+加载完成后，所有已连接的客户端都会收到包含新 `generation` 和 `hash` 的 `keymap_changed` 事件。如果客户端最近一次 `client.keymap` 结果具有相同的 `hash` 且来自同一服务端进程（即相同的 `instance_id`），则可以保留其键位映射。
 
 如果重新加载改变了主机列表（例如新增或移除了 `rex.host` 声明），所有已连接的客户端还会收到 `hosts_changed` 事件。
 
 服务端仅通过本地 Unix 套接字或 Windows 上的命名管道接受此方法。通过任何其他连接（例如 TCP 或 Tailscale）调用都会以状态码 403 失败。
-
-### `server.diagnostics`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-报告服务端使用的资源（如内存）以及会话、区块和客户端的数量。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `include` |  | 要额外收集的分节：`terminals`、`malloc`、`sessions`、`clients`、`goroutines`、`runtime_metrics`。未知名称会被忽略。 |
-| `top` |  | 每个列表返回的最大条目数。`0` 表示 `20`，大于 `100` 的值按 `100` 计算。 |
-| `collect` |  | 在测量前执行垃圾回收并释放空闲内存。 |
-
-只有通过服务端的 Unix 套接字或命名管道连接、且以与服务端相同的用户身份运行的调用方才可以调用此方法。其他所有调用方都会收到状态码为 403 的错误。
-
-不带参数时，在任何规模的服务端上，返回结果都很小且收集开销很低。`include` 列出的每个分节都会消耗更多工作量。为了收集 `terminals`，服务端会逐个短暂暂停每个终端的输出，但不会唤醒已挂起的终端。
-
-除非某个成员的说明指出其在为 0 时会被省略，否则缺失的成员表示未知。如果服务端不认识或无法提供你请求的某个分节，该分节也会缺失。
-
-如需查看服务端使用的内存量，请读取 `process.memory_bytes`。不同平台的测量方式不同，因此仅在两个值的 `memory_kind` 相同时才可进行比较。
-
-如需比较两次测量结果，请为两次调用都将 `collect` 设为 `true`。这样服务端会先执行垃圾回收并释放空闲内存；否则数字中会包含尚未回收的垃圾。
-
-服务端仅通过本地 Unix 套接字或 Windows 上的命名管道接受此方法。通过任何其他连接（例如 TCP 或 Tailscale）调用都会以状态码 403 失败。
-
-### `server.focus_history.reverse`
-
-按调用方主体执行的焦点变更历史向后回退。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `session_id` |  | 仅回退到此会话中的区块。客户端必须已附加到该会话。 |
-| `not_session_id` |  | 仅回退到此会话以外会话中的区块。 |
-| `window_id` |  | 仅回退到此窗口中的区块。 |
-| `not_window_id` |  | 仅回退到此窗口以外窗口中的区块。 |
-| `cursor` |  | 上一次结果返回的游标，用于从上次停止的位置继续向后回退。省略则从当前焦点处开始。 |
-
-### `server.pairing.admit`
-
-允许设备在未配对的情况下，直接在运行区块的服务端上打开客户端的数据流。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `device_id` | 是 | 设备连接时将使用的公钥，例如 `nodekey:2de6…`。请为每个服务端生成新密钥。 |
-| `session_id` |  | 与 `block_id` 搭配使用，指定在另一个服务端上运行的区块。该调用会转发给那个服务端。两者都省略则在本服务端上为请求的 `forwarded_for` 中的客户端放行该设备。 |
-| `block_id` |  | 其所属服务端应放行该设备的区块。需与 `session_id` 一同设置。 |
-
-`device_id` 是设备为此目的生成的密钥的公钥部分。请为每个需要请求的服务端生成新密钥。
-
-`session_id` 和 `block_id` 指定在另一个服务端上运行的区块。本调用会转发给那个服务端，由它放行该设备并返回其配对 `address`。连接必须能够使用该会话，与任何会话方法相同。
-
-请妥善保密 `address`，不要记录日志或保存。它包含另一个服务端不对陌生人公开的密钥（与配对链接一样），尽管它不含令牌且不能用于请求配对。
-
-使用该密钥拨号连接 `address`，方式与连接已配对服务端相同。该访客只能在那里打开 `/api/data` 而不能执行其他操作。它可以出示 `data.connect` 为调用方客户端签发的、针对该服务端上区块的票据；发给其他客户端的票据会被拒绝。
-
-如果该访客连续五分钟没有任何数据流连接，另一个服务端会将其移除。再次调用即可重新放行，重复调用总是安全的。
-
-在重新连接导致客户端获得新的 `client_id` 后，请使用相同密钥再次调用。该访客在旧 ID 下打开的数据流会立即终止。
-
-如果区块运行在接收调用的本服务端上，调用会失败并返回 `not_supported`。请在当前已有的连接上打开该区块的数据流。
-
-仅在代表客户端转发调用时才省略 `session_id` 和 `block_id`。被调用的服务端随后会亲自为帧中 `forwarded_for` 指定的客户端放行该设备；如果没有 `forwarded_for`，调用会失败并返回 `bad_request`。这两个字段必须同时设置或同时省略。
-
-如果另一个服务端的配对功能尚未运行，本调用会启动它，这可能需要最多 30 秒。如果无法上线，调用会在 30 秒后失败并返回 `timeout`，或提前以 `conflict` 失败。
-
-如果该密钥已与另一个服务端配对，或已被其他调用方放行，调用会失败并返回 `conflict`。请生成新密钥。
-
-如果缺少 `device_id` 或它不是有效的设备 ID，调用会失败并返回 `bad_request`。
-
-如果另一个服务端不支持设备配对，调用会失败并返回 `not_supported`。如果其设备策略关闭了配对，会失败并返回 `blocked_by_device_policy`。
-
-无论调用因何失败，请像之前一样在已有连接上打开数据流。
 
 ### `server.pairing.close`
 
@@ -777,33 +680,13 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 服务端仅通过本地 Unix 套接字或 Windows 上的命名管道接受此方法。通过任何其他连接（例如 TCP 或 Tailscale）调用都会以状态码 403 失败。
 
-### `server.plugin_restart`
-
-重启服务端的某个区块插件。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `name` | 是 | 插件名称，即 `server.status` 在 `plugins` 中列出的名称。 |
-
-`name` 是插件名称，即 `server.status` 在 `plugins` 中列出的名称。
-
-重启开始后调用即返回。该插件的区块会先被保存，重启期间仍保留在各自窗格中，待插件重新运行后恢复。随着插件状态变化，所有客户端都会收到 `plugins_changed` 事件。
-
-在任何状态下都可执行此调用。崩溃、放弃重试或已退出的插件会清除崩溃计数并立即启动。如果存在等待中的新版本程序，则会启动新版本。
-
-只有位于服务端所在机器上的调用方可以调用此方法，其他调用方会收到状态码 403。
-
-错误：如果没有名为该值的插件返回 `plugin_not_found`，如果配置文件禁用了它返回 `plugin_disabled`，在服务端正在启动或停止期间返回 `plugins_not_running`。
-
-服务端仅通过本地 Unix 套接字或 Windows 上的命名管道接受此方法。通过任何其他连接（例如 TCP 或 Tailscale）调用都会以状态码 403 失败。
-
 ### `server.status`
 
 获取服务端的标识、会话数量、配置、Tailscale 以及配对状态。
 
 只有当两个服务端看到相同的文件时，它们才会报告相同的 `host_id`（同一台机器上由同一用户运行的两个服务端通常如此）。如果两个值不同或任一缺失，请假定两个服务端不共享文件。该值没有其他含义。
 
-`config.generation` 统计配置文件的加载次数。`config.hash` 覆盖上一次加载的产物以及服务端各区块类型的操作和默认按键。两者均与同一时刻取得的 `client.keymap` 结果中的 `config` 匹配。
+`config` 描述配置文件的上一次加载结果。其 `generation` 和 `hash` 与同一时刻取得的 `client.keymap` 结果中的 `config` 匹配。
 
 缓存了键位映射的客户端可以将 `config.hash` 和 `instance_id` 与已保存的值比较。只要任一不同，请重新调用 `client.keymap`。
 
@@ -858,11 +741,10 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 | `auth_key` |  | 无需浏览器即可登录设备的 Tailscale 认证密钥。仅在本次调用启动设备时使用。绝不会记录日志或保存。 |
 | `advertise_tags` |  | 设备登录时使用的 Tailscale 标签，例如 `tag:rex`。仅在本次调用启动设备时使用。需要同时将 `allow_tailnet_members` 设为 true。 |
 | `control_url` |  | 若本次调用启动设备，用于登录的控制服务器，例如 `https://headscale.example.com`。省略时服务端使用其配置的控制服务器，或 Tailscale 官方服务器。 |
-| `outbound` |  | 为 true 时允许服务端所在机器上的命令和应用通过该设备连接 tailnet 设备，从而使机器无需安装 Tailscale 应用。除非显式请求，否则默认关闭。每次调用都会生效，即使设备已处于开启状态。 |
 
 内置 Tailscale 是嵌入在 Rex 内部的一份 Tailscale 副本。它使服务端作为独立设备加入你的 tailnet，因此机器本身无需安装 Tailscale。
 
-如果内置 Tailscale 已经处于开启状态，本次调用只会应用 `allow_tailnet_members`（及 `outbound`），不会重启设备或断开连接，并会忽略 `hostname`、`auth_key` 和 `advertise_tags`。
+如果内置 Tailscale 已经处于开启状态，本次调用只会应用 `allow_tailnet_members`，不会重启设备或断开连接，并会忽略 `hostname`、`auth_key` 和 `advertise_tags`。
 
 设备首次启动时必须登录 Tailscale。提供有效的 `auth_key` 可免浏览器登录；否则 `state` 会变为 `needs_login`，登录链接会出现在 `auth_url` 和服务端日志中。
 
@@ -1015,22 +897,6 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 如果调用失败，请在重试前关闭连接并打开新连接，因为部分设置可能已经生效。
 
-### `session.cancel_prompt`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-仅限区块调用：关闭调用方区块当前打开的提示。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `session_id` | 是 | 要操作的会话。 |
-
-只有区块可以通过其自身会话调用此方法。来自客户端的调用会失败并返回 `bad_request`。区块可以省略 `session_id`。
-
-客户端会收到 `client_prompt_ended` 事件，且该区块的 `session.prompt` 调用会返回原因 `cancelled`。
-
-此调用会在提示结束后返回。如果该区块当前没有打开的提示，此调用不会做任何操作。
-
 ### `session.close_layer`
 
 关闭一个浮动层及其中的所有区块。
@@ -1058,11 +924,11 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 | --- | --- | --- |
 | `session_id` | 是 | 要操作的会话。 |
 | `window_id` |  | 要关闭的窗口。省略则关闭活动窗口。其中的所有区块也会一并关闭。 |
-| `undoable_for_secs` |  | 保留该窗口内区块的秒数，以便调用方客户端使用 `client.undo_close` 恢复该窗口。当用户手动关闭窗口时传入此值。设为 0 或省略时会立即关闭。无论请求多少秒，服务端最多保留 600 秒。仅对附加到该会话的客户端生效。 |
+| `undoable` |  | 若为 true，则将该窗口的区块保留约一分钟，以便调用方客户端使用 `client.undo_close` 恢复该窗口。当用户手动关闭窗口时传入此值。仅对附加到该会话的客户端生效。 |
 
 服务端会关闭该窗口中的所有区块，从而终止其中运行的程序。调用在区块全部关闭后返回。
 
-如果 `undoable_for_secs` 大于零，且调用方是附加到该会话的客户端，服务端会将该窗口的区块移出所有窗口并保持其继续运行，最多保留指定的秒数（上限 600 秒），以便 `client.undo_close` 将该窗口放回。每个区块仅在被真正释放时才会收到 `block_closed` 事件。
+如果 `undoable` 为 true，且调用方是附加到该会话的客户端，服务端会将该窗口的区块移出所有窗口并保持其继续运行约一分钟，以便 `client.undo_close` 将该窗口放回。每个区块仅在被真正释放时才会收到 `block_closed` 事件。
 
 如果关闭的是活动窗口，它后面的窗口会成为活动窗口；如果它是最后一个窗口，则前一个窗口成为活动窗口。
 
@@ -1114,17 +980,13 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 | 字段 | 必填 | 描述 |
 | --- | --- | --- |
 | `session_id` | 是 | 要销毁的会话。其中的所有区块都会关闭。 |
-| `undoable_for_secs` |  | 隐藏保留该会话的秒数，以便调用方客户端使用 `client.undo_close` 将其恢复。当用户手动销毁会话时传入此值。设为 0 或省略时会立即关闭。无论请求多少秒，服务端最多保留 600 秒。仅对附加到该会话的客户端且该会话至少有一个窗口时生效。 |
+| `undoable` |  | 若为 true，则将该会话隐藏保留约一分钟，以便调用方客户端使用 `client.undo_close` 将其恢复。当用户手动销毁会话时传入此值。仅对附加到该会话的客户端且该会话至少有一个窗口时生效。 |
 
 服务端会关闭该会话中的所有窗口和区块。关闭终端会向其中运行的程序发送挂起信号（hang up），与关闭终端窗口相同。
 
 调用在会话关闭后返回。`session_destroyed` 是关于该会话的最后一个事件，不过之后仍可能跟随一个针对它的 `client_script_events_dropped` 事件。
 
-如果 `undoable_for_secs` 大于零、调用方通过 `session.attach` 或 `session.bootstrap` 附加到了该会话且该会话包含窗口，服务端会将该会话隐藏保留最多指定秒数（上限 600 秒）并保持其区块继续运行，以便 `client.undo_close` 将其恢复。对所有客户端而言它仍表现得如同已被销毁：所有客户端都会被分离，`session_destroyed` 会发出，指定该会话的请求会失败并返回 `session_not_found`。
-
-为撤销而保留的会话既不会在销毁时，也不会在之后被服务端彻底关闭时发送 `block_closed` 事件。`session_destroyed` 始终是关于会话的最后一个事件，因此跟踪区块的客户端应将其视为该会话中所有区块的关闭。
-
-如果 `client.undo_close` 恢复了该会话，服务端会为其发送 `session_created`，但不会发送 `block_created` 事件。请调用 `session.list_blocks` 或 `session.attach` 以获取其区块。
+如果 `undoable` 为 true、调用方通过 `session.attach` 或 `session.bootstrap` 附加到了该会话且该会话包含窗口，服务端会将该会话隐藏保留约一分钟并保持其区块继续运行，以便 `client.undo_close` 将其恢复。对所有客户端而言它仍表现得如同已被销毁：所有客户端都会被分离，`session_destroyed` 会发出，指定该会话的请求会失败并返回 `session_not_found`。无论是在销毁当时还是后来服务端彻底关闭该会话时，都不会发出 `block_closed` 事件。
 
 连接必须已通过 `session.attach`、`session.bootstrap` 或 `session.attach_all` 附加到该会话，否则调用会失败并返回 `conflict`。
 
@@ -1237,11 +1099,7 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 | `direction` | 是 | 从活动窗口的当前聚焦区块开始移动焦点的方向。 |
 | `wrap` |  | 当该方向上没有区块时，是否从对侧边缘环绕继续。默认为 false。旧版服务端会忽略该字段并始终环绕。 |
 
-搜索从活动窗口的聚焦区块开始，根据每个区块在屏幕上的位置覆盖该窗口中的所有区块（包括浮动层）。
-
-焦点会移动到在该侧与当前聚焦区块相邻的最近区块。仅在角上相接的区块不算相邻。存在浮动层时，某个区块可能位于该方向上但并不相邻；仅当该侧没有相邻区块时，焦点才会移至此类区块。
-
-当该侧有多个相邻区块时（例如一个宽区块上方并排有两个区块），调用方最近聚焦过的那个区块胜出。向下移动再向上移回会回到调用方最初的区块，即使期间有其他用户移动过焦点。服务端为每个用户单独维护这份历史。如果调用方从未聚焦过这些区块中的任何一个，则距离当前聚焦区块左上角最近的那个胜出。若仍然平手，则位于更前方的区块胜出。
+搜索从活动窗口的聚焦区块开始，根据每个区块在屏幕上的位置覆盖该窗口中的所有区块（包括浮动层）。当两个区块距离相同时，位于更前方的区块胜出。
 
 如果 `direction` 方向上没有区块，焦点不会改变，调用仍会成功。移动焦点会按 `session.focus_block` 所述结束放大状态。
 
@@ -1354,8 +1212,6 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 区块按 `block_id` 排序。
 
-已放置的区块具有 `window_id`（其所在窗口）和 `layer_id`（容纳它的图层）。窗口自身布局中的窗格位于该窗口的平铺图层中。将 `layer_id` 传给 `session.set_layer_state` 可以隐藏或显示浮动窗格。已分离的区块没有这两个字段。旧版服务端会省略 `layer_id`。
-
 如需查看每个区块在窗口中的位置以及哪个区块持有焦点，请调用 `session.view`。
 
 ### `session.list_clients`
@@ -1460,7 +1316,6 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 | `flavor` | 是 | 要创建的区块变体，例如 `com.superlogical.terminal.shell`。`block_creator.list` 会列出所有变体。 |
 | `options` |  | 传给区块创建器的设置，结构符合 `block_creator.list` 中该变体的 `options_schema`。 |
 | `label` |  | 区块的标签，最多 128 个字符。默认为该变体的短名称，例如 `shell`。 |
-| `host` |  | 运行该区块的主机，填 `hosts.list` 中某条记录的 ID，例如 `host:<uuid>`。省略则在本服务端上运行。区块会出现在本会话中，但由该主机的服务端运行。 |
 | `idempotency_key` |  | 由调用方选择的最多 128 字节的幂等键，使调用可以安全重试。若同一主体在短时间内以相同键重复调用同一方法，且先前调用已成功，则不会创建任何内容，而是直接返回先前的响应。 |
 
 服务端会将 `options` 原样传给该变体的创建器。
@@ -1568,42 +1423,6 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 如果调用会超出每个会话的窗口数上限、每个窗口的区块数上限或服务端区块总数上限，会失败并返回 `conflict`。
 
-### `session.open_items`
-
-在现有区块旁的新区块中打开文件或目录。服务端会根据其类型选择区块。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `session_id` | 是 | 要操作的会话。 |
-| `items` | 是 | 要展示的项目列表，按顺序排列，数量为 1 到 4096。一次只能展示一个项目的区块只会收到 `index` 处的那一项。 |
-| `index` |  | `items` 中要最先展示的项目的索引（从 0 开始）。默认为 0。它的类型决定由哪个区块打开这些项目。 |
-| `opener` |  | 被拆分窗格以腾出空间放置新区块的区块。它必须位于某个窗口中。默认为活动窗口的聚焦区块。发起调用的区块自身始终是 opener，因此应省略此字段。 |
-| `with` |  | 用于打开这些项目的变体，例如 `com.example.table.grid`。仅会尝试该变体，即使它并未声明支持该类型。它必须在 `block_creator.list` 中列出 `open`。省略则由服务端自动选择。 |
-| `direction` |  | 如何划分 opener 的窗格：`'horizontal'` 将新区块放在右侧，`'vertical'` 放在下方。省略则按像素测量并划分窗格较长的一侧。 |
-| `idempotency_key` |  | 由调用方选择的最多 128 字节的幂等键，使调用可以安全重试。若同一主体在短时间内以相同键重复调用同一方法，且先前调用已成功，则不会创建任何内容，而是直接返回先前的响应。 |
-
-服务端会根据 `index` 处项目的名称和内容判断其类型，然后按匹配度从高到低依次尝试 `block_creator.list` 中 `open` 匹配该类型的变体，直到某个区块接受这些项目。
-
-如果 opener 的窗格按像素计算宽大于高，新区块会放在其右侧，否则放在下方。两个区块各占一半窗格，且新区块获得焦点。设置 `direction` 可指定方向。
-
-服务端会关闭未接受这些项目的区块。在此之前，该区块会出现在 `session.list_blocks` 中，但绝不会出现在任何窗口中。客户端会收到它的 `block_created` 和 `block_closed` 事件。
-
-本调用可能需要几秒钟，且同一连接上的后续请求不会等待它。在使用新区块前，请先等待响应返回。
-
-如果客户端在新区块放入窗口前断开连接，服务端会关闭该区块。
-
-区块可为自身所在会话调用此方法，此时需省略 `session_id`、`opener` 和 `host_id`。调用方区块始终是 opener，因此指定其他区块会导致 `bad_request`。
-
-如果调用方客户端已附加到该会话，它将拥有新区块。如果是区块发起的调用，新区块最初归调用方区块的所有者所有。
-
-如果会话不存在，调用会失败并返回 `session_not_found`。如果 `items` 为空或过长、`index` 越界，或 `index` 处的项目不是带有绝对路径的文件或目录，会失败并返回 `bad_request`。
-
-如果 `index` 处的项目不存在、opener 不在任何窗口中，或没有任何创建器提供 `with` 指定的变体，会失败并返回 `not_found`。如果项目无法读取或会话没有任何窗口，会失败并返回 `conflict`。
-
-如果没有任何方式能打开该项目的类型、`with` 指定的变体不支持打开任何内容，或项目位于另一台机器上，会失败并返回 `not_supported`。
-
-如果没有任何区块接受这些项目，且至少有一个区块拒绝了它们，调用会失败并返回 `refused` 及首个拒绝消息。如果没有拒绝但某个区块失败或超时，调用会失败并返回 `conflict`。
-
 ### `session.own_block`
 
 为调用方客户端认领区块。结果会列出每个区块的所有者。
@@ -1629,38 +1448,6 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 `mode` 为 `take` 或 `request` 以外的值会失败并返回 `bad_request`。
 
 如果 `block_ids` 中有任何 ID 不是该会话中的区块，调用会失败并返回 `bad_request`，不会做任何修改。
-
-### `session.prompt`
-
-<div class="api-tags"><span class="api-tag channel">Snapshot</span></div>
-
-仅限区块调用：在某个客户端的应用中向用户提问，并等待回答。
-
-| 字段 | 必填 | 描述 |
-| --- | --- | --- |
-| `session_id` | 是 | 要操作的会话。 |
-| `client_id` | 是 | 要询问的客户端。它必须是已附加到该会话且曾向此区块发送过事件或方法调用的应用。 |
-| `action` |  | 发起提问的区块操作短名称，例如 `rename`。客户端会收到完整名称。如果提问并非来自某个操作，请省略。如果传入了该区块类型不存在的名称，会失败并返回 `bad_request`。 |
-| `timeout_ms` |  | 等待回答的超时时间，单位为毫秒。默认为 `300000`（5 分钟）。超过 `3600000`（1 小时）的值会被下调为 1 小时。 |
-| `prompt` | 是 | 要提出的提问。最多可列出 2000 个项目，序列化为 JSON 后最大为 512 KiB。 |
-
-只有区块可以通过其自身会话调用此方法。来自客户端的调用会失败并返回 `bad_request`。区块可以省略 `session_id`。
-
-只有 `client_id` 指定的客户端会收到提问。它会收到带有该区块 `session_id` 和 `block_id` 的 `client_prompt_requested` 事件。
-
-输入文本时结果包含 `text`，选择项目时包含 `ids`，没有回答时则包含 `reason`。可能的原因有 `cancelled`、`timeout`、`no_client`、`unsupported`、`busy` 和 `failed`。当原因为 `failed` 时，`detail` 会说明出错的原因。
-
-该客户端必须已连接并附加到会话，且曾向此区块发送过事件或方法调用，否则原因为 `no_client`。如果该客户端不是应用，或版本过旧不支持显示提示，则原因为 `unsupported`。
-
-`busy` 表示该客户端当前已在显示另一个提示。服务端不会重试询问，但区块可以自行重试。
-
-`action` 是该区块某个操作的短名称。客户端会收到与 `client.keymap` 列出的相同的完整名称。如果传入了该区块类型不存在的名称，调用会失败并返回 `bad_request`。
-
-此调用会在用户回答时返回，这可能需要数分钟。`timeout_ms` 默认为 `300000`（即 5 分钟）。超过 1 小时的超时时间会被下调为 1 小时。
-
-同一区块一次只能打开一个提示。第二次调用会失败并返回 `conflict`，且当前已打开的提示会保持打开状态。
-
-如果区块关闭、其所在窗口移至其他会话，或该客户端与会话分离，提示会自动结束。
 
 ### `session.raise_layer`
 
@@ -1834,11 +1621,11 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 窗口会保留其 ID、标签、布局、聚焦区块和放大状态，其区块会保留各自的 ID 并继续运行。终端会保留其程序和回滚历史。
 
-源会话会发送 `window_closed` 以及针对每个区块的 `block_closed`（`reason` 为 `request`），如同窗口被关闭了一样。目标会话会为每个区块发送 `block_created`，再发送 `window_created`。同时附加到两个会话的客户端会看到相同 ID 在一个会话中关闭并在另一个会话中打开。
+源会话会发送 `window_closed` 以及针对每个区块的 `block_closed`，如同窗口被关闭了一样。目标会话会为每个区块发送 `block_created`，再发送 `window_created`。同时附加到两个会话的客户端会看到相同 ID 在一个会话中关闭并在另一个会话中打开。
 
 通过源会话打开的区块数据流会终止，请通过目标会话重新打开。
 
-如果调用方客户端已附加到目标会话，它将成为这些区块的所有者，并为每个区块发送 `reason` 为 `move` 的 `block_owner_changed` 事件；否则在有客户端认领前这些区块没有所有者。
+如果调用方客户端已附加到目标会话，它将成为这些区块的所有者；否则在有客户端认领前这些区块没有所有者。
 
 已在终端中运行的程序会保留启动时的 `REX_SESSION` 值，该值仍指向窗口离开的源会话。
 
@@ -1959,9 +1746,7 @@ macOS 根据它认为对进程负责的应用来决定隐私权限。服务端�
 
 空的 `block` 查询会在 `context.block_id` 位于搜索范围内时选择它；否则选择空 `window` 查询将选择的窗口中的聚焦区块。指定了 `scope.window` 时，它会忽略 `context.block_id` 并选择该窗口的聚焦区块。
 
-区块候选项包含 `layer_id`，即容纳该区块的图层。你可以将其传给 `session.set_layer_state`，无需读取 `session.view` 即可隐藏或显示按标签找到的浮动窗格。窗口自身布局中的窗格位于该窗口的平铺图层中。旧版服务端会省略 `layer_id`。
-
-区块搜索包含已分离的区块（它们仍在运行但未放置在任何窗口中），它们没有 `window_id` 或 `layer_id`。`scope.window` 会排除它们。区块的 `where` 显示为 `window 2` 或 `detached`；当搜索多个会话时还会标明会话名，例如 `window 2 of work`，而窗口的 `where` 会显示为 `in work`。
+区块搜索包含已分离的区块（它们仍在运行但未放置在任何窗口中）。`scope.window` 会排除它们。区块的 `where` 显示为 `window 2` 或 `detached`；当搜索多个会话时还会标明会话名，例如 `window 2 of work`，而窗口的 `where` 会显示为 `in work`。
 
 要查找已连接的客户端（例如 Rex.app），请将 `kinds` 设为 `["client"]`。由于客户端没有位置，客户端查询会匹配完整 ID、标签或 ID 结尾。除非 `scope.session` 将搜索限制为附加到该会话的客户端，否则会搜索所有已连接的客户端。
 

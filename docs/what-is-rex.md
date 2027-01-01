@@ -1,9 +1,9 @@
 ---
-title: "什么是 Rex"
+title: "什么是 Rex？"
 canonical_url: https://www.superlogical.com/rex/docs/what-is-rex
 ---
 
-# 什么是 Rex
+# 什么是 Rex？
 
 Rex 是一种全新的终端。它将基于 [libghostty](https://ghostty.org) 核心构建的原生终端应用与强大的复用器融为一体。
 

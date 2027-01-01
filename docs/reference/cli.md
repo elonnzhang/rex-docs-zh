@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/cli
 
 # CLI 命令参考
 
-本页面列出了所有公开的 `rex` 命令和选项。使用方法请参阅 [CLI 指南](/automate/cli)。标注为 [Snapshot](/linux/installation#channels) 的内容目前仅在 snapshot 通道中提供，尚未进入 preview 通道。
+本页面列出了所有公开的 `rex` 命令和选项。使用方法请参阅 [CLI 指南](/automate/cli)。
 
 <div class="reference-page commands" hidden></div>
 
@@ -17,11 +17,8 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/cli
 
 该终端会运行你的 shell；如果在 `--` 后指定了 `COMMAND`，则会运行 `COMMAND`。`COMMAND` 会通过你的登录 shell 环境运行，但不会加载其交互式配置。使用 `--interactive` 可同时读取交互式配置，使用 `--shell` 可指定其他 shell，或使用 `--shell=none` 直接启动 `COMMAND`。
 
-使用 `--host` 时，终端会在该服务端的另一台主机上运行，但会话及其窗口仍归属于当前服务端。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。如果服务端没有该主机，错误信息会列出它拥有的主机。这与 `--server` 不同，后者会在另一台服务端上创建会话。
-
 | 选项 | 说明 |
 | --- | --- |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
 | `-c, --cwd DIR` | 在目录 `DIR` 中启动终端。 |
 | `--keep-open` | 在命令退出后保持终端打开。 |
 | `--shell SHELL` | 通过 `SHELL` 的登录环境运行 `COMMAND`（`none` 表示直接启动）。 |
@@ -34,7 +31,6 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/cli
 rex new
 rex new work
 rex new build --cwd ~/src/app -- make
-rex new render --host studio
 ```
 
 ### `rex ls`
@@ -57,8 +53,6 @@ rex new render --host studio
 
 默认情况下，Rex 会将该区块放在新窗口中。使用 `--split` 可将其放在现有区块旁边。使用 `--focus=false` 可保持当前活动窗口不变。使用 `--wait` 时，Rex 会先输出创建结果，然后等待并返回终端子进程的退出状态码，即使该状态码与 Rex 自身的错误码重合（例如 `2` 表示命令行参数错误）。如果命令行参数错误，Rex 会在输出创建结果之前停止。
 
-使用 `--host` 时，该区块会在服务端的另一台主机上运行，但仍显示在当前会话中。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。如果服务端没有该主机，错误信息会列出它拥有的主机。不指定 `--host` 时，区块在服务端本机上运行。这与 `--server` 不同，后者会连接到另一台服务端并使用其上的会话。
-
 | 选项 | 说明 |
 | --- | --- |
 | `--split DIRECTION` | 将新区块放在锚点的 `DIRECTION` 方向（`right`、`left`、`above` 或 `below`）。 |
@@ -66,7 +60,6 @@ rex new render --host studio
 | `-b, --block BLOCK` | 使用 `BLOCK` 作为分屏锚点（默认为当前聚焦的区块）。 |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
 | `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
 | `-c, --cwd DIR` | 在目录 `DIR` 中启动终端。 |
 | `--keep-open` | 在命令退出后保持终端打开。 |
 | `--shell SHELL` | 通过 `SHELL` 的登录环境运行 `COMMAND`（`none` 表示直接启动）。 |
@@ -83,7 +76,6 @@ rex run --wait -- go test ./...
 rex run --split=below --ratio 30 -- tail -f app.log
 rex run -b editor --split=left -- lazygit
 rex run -s build -- make
-rex run --host studio --wait -- make test
 rex run --interactive -- opencode
 rex run --shell=none -- /opt/tool/bin/x
 ```
@@ -98,8 +90,6 @@ rex run --shell=none -- /opt/tool/bin/x
 
 默认情况下，Rex 会拆分当前聚焦的区块，并将新区块放在其右侧。使用 `-b` `BLOCK` 可选择其他锚点，使用 `--split` 可选择其他方向。使用 `--focus=false` 可保持当前焦点不变。使用 `--wait` 时，Rex 会先输出创建结果，然后等待并返回终端子进程的退出状态码，即使该状态码与 Rex 自身的错误码重合（例如 `2` 表示命令行参数错误）。如果命令行参数错误，Rex 会在输出创建结果之前停止。如需将区块放在新窗口中，请使用 `rex run`。
 
-使用 `--host` 时，该区块会在服务端的另一台主机上运行，但仍显示在当前会话中。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。如果服务端没有该主机，错误信息会列出它拥有的主机。不指定 `--host` 时，区块在服务端本机上运行。这与 `--server` 不同，后者会连接到另一台服务端并使用其上的会话。
-
 | 选项 | 说明 |
 | --- | --- |
 | `--split DIRECTION` | 将新区块放在锚点的 `DIRECTION` 方向（`right`、`left`、`above` 或 `below`）。默认为 `right`。 |
@@ -107,7 +97,6 @@ rex run --shell=none -- /opt/tool/bin/x
 | `-b, --block BLOCK` | 使用 `BLOCK` 作为分屏锚点（默认为当前聚焦的区块）。 |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
 | `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
 | `-c, --cwd DIR` | 在目录 `DIR` 中启动终端。 |
 | `--keep-open` | 在命令退出后保持终端打开。 |
 | `--shell SHELL` | 通过 `SHELL` 的登录环境运行 `COMMAND`（`none` 表示直接启动）。 |
@@ -123,7 +112,6 @@ rex split
 rex split --split=below
 rex split -b editor --split=left -- lazygit
 rex split --wait -- make
-rex split --host studio
 rex split -- htop
 ```
 
@@ -137,7 +125,7 @@ rex split -- htop
 
 - 由客户端提供的操作。这类操作名称包含点号。使用 `-C` 选项（或 `REX_CLIENT`）指定目标客户端。
 
-- 区块操作或方法。这类名称以区块创建器的名称开头，例如 `com.superlogical.terminal.reset`。运行 `rex actions` 可列出它们。如果在运行操作时未提供所需的参数，区块可能会在其窗格中向你询问。
+- 区块操作或方法。这类名称以区块创建器的名称开头，例如 `com.superlogical.terminal.reset`。运行 `rex actions` 可列出它们。
 
 - 通过提供路径运行 Lua 脚本（或使用 `-` 从 stdin 读取脚本，或使用 `-e` 直接传入代码）。
 
@@ -175,23 +163,18 @@ rex do ~/.config/rex/init.lua --action dev_layout branch=main
 
 向终端发送输入。
 
-`TEXT` 会按原样发送，不附加换行符。如果省略 `TEXT`，Rex 会发送从 stdin 读取的内容。
-
-使用 `--submit` 可运行命令或提交提示词。Rex 会将粘贴 `TEXT` 与按下回车合并为单次输入，因此中间不会插入其他内容。这在 shell 以及将长输入视为粘贴的程序（如编程智能体）中都有效。Rex 会先移除 `TEXT` 末尾的一个换行符，因此从 stdin 管道传入的一行只会被提交一次。
+`TEXT` 会按原样发送，不附加换行符。之后可使用 `rex send-key enter` 按下回车键。如果省略 `TEXT`，Rex 会发送从 stdin 读取的内容。
 
 如果省略 `--block`，当 `REX_BLOCK` 指向一个存活的区块时 Rex 会使用它；否则使用默认窗口中当前聚焦的区块。
 
 | 选项 | 说明 |
 | --- | --- |
 | `-b, --block BLOCK` | 发送到区块 `BLOCK`。 |
-| `--submit` | 粘贴 `TEXT`，然后按下回车键。 |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
 | `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
 
 ```sh
-rex send --submit 'make test'
-rex send --submit -b agent "$(cat prompt.txt)"
-printf 'make\n' | rex send --submit -b build
+rex send 'make test'
 rex send -b logs $'\003'
 printf 'y\n' | rex send
 rex send -s build -w 2 'ls'
@@ -215,6 +198,7 @@ rex send -s build -w 2 'ls'
 ```sh
 rex send-key enter
 rex send-key ctrl+c
+rex send 'make test' && rex send-key enter
 rex send-key -b logs ctrl+c
 rex send-key shift+left shift+left
 rex send-key --action release ctrl+[KeyQ]
@@ -224,7 +208,7 @@ rex send-key --action release ctrl+[KeyQ]
 
 打印终端的屏幕内容和回滚缓冲区。
 
-打印任何包含终端的区块的屏幕内容和回滚缓冲区。
+打印终端区块的屏幕内容和回滚缓冲区。
 
 省略 `--block` 时，当 `REX_BLOCK` 指向一个存活的区块时 Rex 会使用它；否则使用默认窗口中当前聚焦的区块。默认格式为文本（`text`）。HTML 保留渲染样式。VT 保留终端控制序列。输出始终以换行符结尾。
 
@@ -273,35 +257,11 @@ rex kill build logs
 
   export BROWSER=rex-open
 
-支持登录链接。OAuth 等协议通常会将浏览器重定向回应用程序监听的本地端口。`rex open` 会自动识别这一点并指示客户端创建相应的转发。登录完成后，转发会自动关闭。传入 `-v` 可查看识别到的内容。
-
 指向当前机器上某个文件的参数会被视为文件。其他任何以 scheme（例如 `https:` 或 `mailto:`）开头的参数都会被视为 URL。
 
 用于打开它们的应用按以下顺序选择：`--client` 或 `REX_CLIENT` 指定的客户端、`rex open` 所在区块所属的客户端、默认窗口中当前聚焦区块所属的客户端，或当前唯一连接到服务端的客户端。如果连接了多个应用且上述条件都无法选定，请用 `--client` 指定一个。传入 `-v` 可查看使用了哪个应用及其原因。
 
 Rex 终端会为它启动的程序将 `BROWSER` 设置为 `rex-open`（除非已经设置了 `BROWSER`）。如需让终端不要修改 `BROWSER`，请在服务端环境中设置 `REX_BROWSER=off`。
-
-### `rex app [FOLDER]`
-
-在当前机器上打开 Rex 应用。
-
-打开图形界面的 Rex 客户端（如果存在）。
-
-该命令会打开当前机器上安装的图形化 Rex 客户端（如果存在）。应用启动后该命令会立即退出，不会等待应用退出或完成启动。
-
-如果指定了 `FOLDER`，客户端会在该文件夹中打开一个新标签页。如果客户端已在运行，该标签页会在运行中的客户端里打开。
-
-该命令始终作用于本机。在远程服务端的终端中运行时，它作用的是该服务端，而不是你本地使用的计算机。
-
-`rex app` 会按以下顺序打开它找到的第一个客户端：
-
-  1. 如果 `REX_APP` 指定的路径存在，则使用它。所有官方 Rex 客户端都会设置此环境变量，因此该客户端内的终端会指向同一个客户端。自定义客户端也可以使用此环境变量。   2. 已安装的 Rex 应用，因平台而异：
-
-     在 macOS 上，它是捆绑了当前 `rex` 的那个 Rex 应用。如果 Rex 是独立安装的，我们会向 macOS 请求具有 Rex bundle ID 的应用，并优先使用 Applications 文件夹中的副本。
-
-     在 Windows 上，`rex app` 会依次在为当前用户安装 Rex for Windows 的目录、为所有用户安装的目录、`%LOCALAPPDATA%\Superlogical\Rex`，以及 `PATH` 中查找 `rexapp.exe`。
-
-传入 `-v` 可查看使用了哪个应用及其原因。
 
 ### `rex cp [-r] SOURCE... DEST`
 
@@ -577,11 +537,8 @@ rex swap c2a9f3 1bc2a9
 
 该终端会运行你的 shell；如果在 `--` 后指定了 `COMMAND`，则会运行 `COMMAND`。`COMMAND` 会通过你的登录 shell 环境运行，但不会加载其交互式配置。使用 `--interactive` 可同时读取交互式配置，使用 `--shell` 可指定其他 shell，或使用 `--shell=none` 直接启动 `COMMAND`。
 
-使用 `--host` 时，终端会在该服务端的另一台主机上运行，但会话及其窗口仍归属于当前服务端。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。如果服务端没有该主机，错误信息会列出它拥有的主机。这与 `--server` 不同，后者会在另一台服务端上创建会话。
-
 | 选项 | 说明 |
 | --- | --- |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
 | `-c, --cwd DIR` | 在目录 `DIR` 中启动终端。 |
 | `--keep-open` | 在命令退出后保持终端打开。 |
 | `--shell SHELL` | 通过 `SHELL` 的登录环境运行 `COMMAND`（`none` 表示直接启动）。 |
@@ -594,7 +551,6 @@ rex swap c2a9f3 1bc2a9
 rex new
 rex new work
 rex new build --cwd ~/src/app -- make
-rex new render --host studio
 ```
 
 ### `rex session ls`
@@ -671,12 +627,9 @@ rex kill build logs
 
 在选定会话中创建一个窗口。新窗口默认成为活动窗口。使用 `--focus=false` 可保持当前活动窗口和聚焦区块不变。如果会话没有活动窗口，即使传入 `--focus=false`，新窗口也会成为活动窗口。
 
-使用 `--host` 时，窗口的终端会在该服务端的另一台主机上运行，但窗口仍位于选定会话中。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。如果服务端没有该主机，错误信息会列出它拥有的主机。
-
 | 选项 | 说明 |
 | --- | --- |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
 | `-c, --cwd DIR` | 在目录 `DIR` 中启动终端。 |
 | `--keep-open` | 在命令退出后保持终端打开。 |
 | `--shell SHELL` | 通过 `SHELL` 的登录环境运行 `COMMAND`（`none` 表示直接启动）。 |
@@ -690,7 +643,6 @@ rex window new
 rex window new logs -- tail -f app.log
 rex window new logs --focus=false -- tail -f app.log
 rex window new -s build tests
-rex window new render --host studio
 ```
 
 ### `rex window ls`
@@ -781,51 +733,19 @@ rex window move -s work build --to ops --before deploy --focus
 
 管理区块。
 
-### `rex block new [flags] FLAVOR [OPTIONS]`
+### `rex block new FLAVOR`
 
-创建一个 `FLAVOR` 类型的区块。
-
-`FLAVOR` 是来自 `rex block types` 的完整风味（flavor）名称，例如 `com.superlogical.terminal.shell`。`OPTIONS` 是该类型接受的设置，格式为 JSON 对象。可以直接传入对象，或用 `@path` 从文件读取，或用 `-` 从 stdin 读取。省略 `OPTIONS` 时，创建器使用默认值。`rex block types --json` 会显示每种类型接受的选项。
-
-默认情况下，Rex 会拆分当前聚焦的区块，并将新区块放在其右侧。使用 `-b` `BLOCK` 可选择其他锚点，使用 `--split` 可选择其他方向。使用 `--focus=false` 可保持当前焦点不变。Rex 会打印新区块的 ID，或在指定 `--json` 时输出服务端的完整响应。
-
-使用 `--host` 时，该区块会在服务端的另一台主机上运行，但仍显示在当前会话中。`HOST` 是服务端主机列表中的标签，或是主机的完整 ID。该主机自身必须提供 `FLAVOR`。`rex -S HOST block types` 会列出该主机提供的类型。
-
-如需创建终端，请改用 `rex split`。它会在你的当前目录中启动 shell，并接受终端专属选项，如 `--cwd` 和 `--env`。`rex block new` 只会发送你提供的 `OPTIONS`，因此更偏底层和进阶。
-
-| 选项 | 说明 |
-| --- | --- |
-| `--split DIRECTION` | 将新区块放在锚点的 `DIRECTION` 方向（`right`、`left`、`above` 或 `below`）。默认为 `right`。 |
-| `--ratio PCT` | 将分屏的百分之 `PCT` 分配给新区块。默认为 `50`。 |
-| `-b, --block BLOCK` | 使用 `BLOCK` 作为分屏锚点（默认为当前聚焦的区块）。 |
-| `-s, --session SESSION` | 使用会话 `SESSION`。 |
-| `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
-| `-H, --host HOST` | 在 `HOST` 上运行该区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
-| `--label TEXT` | 将新区块的标签设置为 `TEXT`。 |
-| `--focus` | 聚焦新区块。默认为 `true`。 |
-| `--json` | 以 JSON 格式输出创建结果。 |
-
-```sh
-rex block new com.example.notes.page
-rex block new com.example.notes.page '{"file":"todo.md"}'
-rex block new --split=below --ratio 30 com.example.notes.page @notes.json
-rex block new -b editor --split=left --label notes com.example.notes.page
-rex block new --host studio com.example.notes.page
-```
+创建一个区块。
 
 ### `rex block ls`
 
 列出区块。
-
-列出某个会话中的区块，包括不属于任何窗口的区块。
 
 | 选项 | 说明 |
 | --- | --- |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
 | `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
 | `-A, --all` | 列出所有会话中的区块。 |
-| `-H, --host HOST` | 仅列出在 `HOST` 上运行的区块，`HOST` 为服务端主机之一，可指定标签或 ID。 |
-| `--local` | 仅列出在服务端本机上运行的区块。 |
 | `--json` | 以 JSON 格式输出区块列表。 |
 | `-q, --quiet` | 仅打印 ID，每行一个。 |
 | `--short` | 显示短 ID（`--short=false` 显示完整 ID）。默认为 `true`。 |
@@ -834,15 +754,7 @@ rex block new --host studio com.example.notes.page
 
 检查区块详情。
 
-显示区块的详细信息，包括它所提供的操作和方法。
-
-操作是指你可以在该区块中执行的动作。操作列表包含以下列：
-
-  `ACTION`  按类别分组的操作标题   `KEYS`    执行该操作的按键，包括 `init.lua` 中的更改   `NAME`    用于 `rex.bind` 和 `rex do` 的名称，如有则后跟按键传入的参数   `STATE`   已开启的设置显示为 `"on"`，操作被禁用时显示原因，或显示 `"does not apply now"`
-
-如果 `STATE` 列没有任何内容可显示，Rex 会省略该列。部分区块（例如终端）不会报告状态。
-
-如需调用其中某个方法，请使用 `rex block call`。
+显示区块的详细信息，包括它所提供的方法。
 
 如果省略 `BLOCK`，当 `REX_BLOCK` 指向存活的区块时 Rex 会使用它；否则使用默认窗口中当前聚焦的区块。
 
@@ -875,23 +787,18 @@ rex block new --host studio com.example.notes.page
 
 向终端发送输入。
 
-`TEXT` 会按原样发送，不附加换行符。如果省略 `TEXT`，Rex 会发送从 stdin 读取的内容。
-
-使用 `--submit` 可运行命令或提交提示词。Rex 会将粘贴 `TEXT` 与按下回车合并为单次输入，因此中间不会插入其他内容。这在 shell 以及将长输入视为粘贴的程序（如编程智能体）中都有效。Rex 会先移除 `TEXT` 末尾的一个换行符，因此从 stdin 管道传入的一行只会被提交一次。
+`TEXT` 会按原样发送，不附加换行符。之后可使用 `rex send-key enter` 按下回车键。如果省略 `TEXT`，Rex 会发送从 stdin 读取的内容。
 
 如果省略 `--block`，当 `REX_BLOCK` 指向一个存活的区块时 Rex 会使用它；否则使用默认窗口中当前聚焦的区块。
 
 | 选项 | 说明 |
 | --- | --- |
 | `-b, --block BLOCK` | 发送到区块 `BLOCK`。 |
-| `--submit` | 粘贴 `TEXT`，然后按下回车键。 |
 | `-s, --session SESSION` | 使用会话 `SESSION`。 |
 | `-w, --window WINDOW` | 使用窗口 `WINDOW`。 |
 
 ```sh
-rex send --submit 'make test'
-rex send --submit -b agent "$(cat prompt.txt)"
-printf 'make\n' | rex send --submit -b build
+rex send 'make test'
 rex send -b logs $'\003'
 printf 'y\n' | rex send
 rex send -s build -w 2 'ls'
@@ -915,6 +822,7 @@ rex send -s build -w 2 'ls'
 ```sh
 rex send-key enter
 rex send-key ctrl+c
+rex send 'make test' && rex send-key enter
 rex send-key -b logs ctrl+c
 rex send-key shift+left shift+left
 rex send-key --action release ctrl+[KeyQ]
@@ -924,7 +832,7 @@ rex send-key --action release ctrl+[KeyQ]
 
 打印终端的屏幕内容和回滚缓冲区。
 
-打印任何包含终端的区块的屏幕内容和回滚缓冲区。
+打印终端区块的屏幕内容和回滚缓冲区。
 
 省略 `--block` 时，当 `REX_BLOCK` 指向一个存活的区块时 Rex 会使用它；否则使用默认窗口中当前聚焦的区块。默认格式为文本（`text`）。HTML 保留渲染样式。VT 保留终端控制序列。输出始终以换行符结尾。
 
@@ -1239,10 +1147,6 @@ echo '{"label":"x"}' | rex api call session.create -
 
 使用 `-C` 或 `REX_CLIENT` 时，会列出该客户端最近一次向服务端报告的操作列表。否则，会列出服务端提供的操作：先是 `init.lua` 中通过 `rex.action` 定义的操作，随后是每个区块类型的操作。按键绑定可以引用这两个列表中的任意操作。
 
-`KEYS` 列列出执行每个操作的按键，包括 `init.lua` 中的更改。如果按键会传入参数，参数会跟在按键后面。区块操作的按键仅在该类型的区块获得焦点时生效。
-
-使用 `-C` 时不会显示 `KEYS` 列，因为服务端不会报告客户端使用了哪些按键。如需查看 `init.lua` 绑定的按键，请使用 `rex keymap`。
-
 `ARGS` 列列出每个操作的参数。后面带有 `?` 的参数是可选参数。
 
 | 选项 | 说明 |
@@ -1276,7 +1180,7 @@ rex actions --json
 | 选项 | 说明 |
 | --- | --- |
 | `--listen ENDPOINT` | 监听 `ENDPOINT`（默认为本地 Rex Unix 套接字，在 Windows 上为 Rex 命名管道）。 |
-| `--extra-listen ENDPOINT` | 额外监听 `unix`、`http`、`tailnet`、`tailnet-serve` 或 `login-server` 类型的 `ENDPOINT`（可重复指定；Windows 上不支持 `tailnet-serve` 和 `login-server`）。网络插件 `rex-net-foo` 会为其他 scheme（如 `foo://...`）提供 `ENDPOINT` 服务。 |
+| `--extra-listen ENDPOINT` | 额外监听 `unix`、`http`、`tailnet`、`tailnet-serve` 或 `login-server` 类型的 `ENDPOINT`（可重复指定；Windows 上不支持 `tailnet-serve` 和 `login-server`）。 |
 | `--socket-mode MODE` | 将 Unix 套接字权限设置为 `MODE`，仅允许所有者和组权限位（默认 `0600`，Windows 上不可用）。 |
 | `--allow-anonymous` | 允许匿名调用者访问纯 TCP 监听器（每个连接都将获得完全访问权限）。 |
 | `--tailnet-allow-identified` | 允许通过主机 `tailscaled` 识别出的所有调用者（默认仅节点所有者）。 |
@@ -1284,6 +1188,8 @@ rex actions --json
 | `--tailscale-allow-tailnet-members` | 允许 ACL 许可的任何 tailnet 成员访问 Rex。 |
 | `--exit-empty` | 当没有会话和控制连接时自动停止。 |
 | `--websocket-origin-pattern PATTERN` | 允许来自跨域 `PATTERN` 的浏览器 WebSocket 连接（可重复指定）。 |
+| `--block-dir DIR` | 在 `DIR` 中发现可执行区块插件（可重复指定）。 |
+| `--block-plugin-reload` | 源文件变更后重新加载区块插件。 |
 | `--state-dir DIR` | 将持久化服务端状态保存在 `DIR` 下。 |
 | `--restore` | 恢复已保存的会话（`false` 表示不恢复且不保存任何会话）。默认为 `true`。 |
 | `--no-fs` | 不加载 `fs` 区块，使客户端无法使用 `rex cp` 与本机互传文件。 |
@@ -1313,12 +1219,14 @@ rex actions --json
 
 | 选项 | 说明 |
 | --- | --- |
-| `--extra-listen ENDPOINT` | 额外监听 `unix`、`http`、`tailnet`、`tailnet-serve` 或 `login-server` 类型的 `ENDPOINT`（可重复指定；Windows 上不支持 `tailnet-serve` 和 `login-server`）。网络插件 `rex-net-foo` 会为其他 scheme（如 `foo://...`）提供 `ENDPOINT` 服务。 |
+| `--extra-listen ENDPOINT` | 额外监听 `unix`、`http`、`tailnet`、`tailnet-serve` 或 `login-server` 类型的 `ENDPOINT`（可重复指定；Windows 上不支持 `tailnet-serve` 和 `login-server`）。 |
 | `--socket-mode MODE` | 将 Unix 套接字权限设置为 `MODE`，仅允许所有者和组权限位（默认 `0600`，Windows 上不可用）。 |
 | `--allow-anonymous` | 允许匿名调用者访问纯 TCP 监听器（每个连接都将获得完全访问权限）。 |
 | `--tailnet-allow-identified` | 允许通过主机 `tailscaled` 识别出的所有调用者（默认仅节点所有者）。 |
 | `--tailscaled-socket PATH` | 使用位于 `PATH` 的 `tailscaled` LocalAPI 套接字（默认使用平台默认套接字）。 |
 | `--websocket-origin-pattern PATTERN` | 允许来自跨域 `PATTERN` 的浏览器 WebSocket 连接（可重复指定）。 |
+| `--block-dir DIR` | 在 `DIR` 中发现可执行区块插件（可重复指定）。 |
+| `--block-plugin-reload` | 源文件变更后重新加载区块插件。 |
 | `--state-dir DIR` | 将持久化服务端状态保存在 `DIR` 下。 |
 | `--restore` | 恢复已保存的会话（`false` 表示不恢复且不保存任何会话）。默认为 `true`。 |
 | `--config PATH` | 读取 `PATH` 处的配置文件（默认为 `REX_CONFIG`，否则为配置目录下的 `rex/init.lua`）。 |
@@ -1346,26 +1254,6 @@ rex actions --json
 | 选项 | 说明 |
 | --- | --- |
 | `--json` | 以 JSON 格式输出服务端信息。 |
-| `--diagnostics` <span class="row-tags"><span class="api-tag channel">[Snapshot](/linux/installation#channels)</span></span> | 同时显示服务端的内存、队列以及区块和客户端数量。 |
-
-### `rex server device-policy`
-
-显示本机上的设备策略。
-
-管理员可以通过仅限管理员写入的策略文件来锁定或强制启用 Rex 的各项功能。在 macOS 上，也可以通过配置描述文件设置该策略。在 Windows 上，还可以通过组策略或 Intune 在注册表键 `HKLM\SOFTWARE\Policies\Superlogical\Rex` 的值 `RexDevicePolicy` 中设置。此命令直接读取策略并报告其内容，因此无需运行服务端即可工作。它显示的是策略本身，而不是运行中服务端当前应用的策略。使用 `--check` 可对比两者。
-
-配置描述文件可以应用于整台 Mac 或单个用户。当 Rex 能够分辨时，会在描述文件后显示 `"(whole Mac)"` 或 `"(this user only)"`。针对单个用户的描述文件不会应用于以其他用户（如 `root`）身份运行的服务端。
-
-使用 `--check` 时，该命令还会检查运行中的服务端是否应用了该策略。它会添加一行 `"server:"` 说明是否已应用，并对每个未应用的原因添加一行 `"server problem:"`。服务端在以下情况会不符合要求：版本过旧无法读取策略、尚未读取当前策略，或者仍在提供策略已禁用的功能。服务端大约每分钟读取一次策略，因此修改策略后请等待一分钟再检查。该检查永远不会自动启动服务端。
-
-该检查针对的是运行此命令的用户的服务端。以 `root` 运行的安装脚本检查的是 `root` 的服务端。如需检查某个用户的服务端，请以该用户身份运行此命令。只有 `--check` 会使用 `--server`，它可以通过套接字或命名管道指定本机上的另一个服务端（如共享服务端），但不能指定另一台机器上的服务端，因为本机策略不适用于那边。
-
-如果存在策略但无法信任（例如其他人可以写入该文件），命令会以状态码 `1` 退出，此时 Rex 会锁定所有功能。使用 `--check` 时，如果服务端没有应用策略，或命令无法连上待检查的服务端，也会以状态码 `1` 退出。如果没有服务端在运行且你未指定 `--server`，则没有需要检查的目标，状态码为 `0`。管理员的安装脚本可以通过退出状态码来验证配置结果。
-
-| 选项 | 说明 |
-| --- | --- |
-| `--check` | 同时检查运行中的服务端是否已应用该策略。 |
-| `--json` | 以 JSON 格式输出策略。 |
 
 ### `rex server logs`
 
@@ -1409,7 +1297,6 @@ rex actions --json
 | `--auth-key-file FILE` | 使用从 `FILE` 读取的一次性 Tailscale 授权密钥注册新节点（`'-'` 表示从 stdin 读取）。 |
 | `--advertise-tag TAG` | 在本次调用注册新节点时通告 ACL 标签 `TAG`（`tag:name`，可重复指定）。 |
 | `--control-url URL` | 将本次调用启动的节点注册到 `URL` 处的控制服务器（如 Headscale）。 |
-| `--outbound` | 同时允许本机上的命令和应用通过该节点访问 tailnet 主机。 |
 | `--json` | 以 JSON 格式输出最终状态。 |
 
 ### `rex server tailscale off`
@@ -1545,15 +1432,13 @@ Rex 为每个账户读取一个配置文件 `init.lua`。它通过 `rex.bind` �
 
 报告内容包括：
 
-  - 文件所在位置及是否存在   - 绑定和解绑了多少按键   - 使用了多少模式以及定义了多少操作   - 生效中的设置及其各自来源   - 生效中的程序恢复（Program Resume）信任规则   - 声明的区块插件   - 加载过程中的错误和警告
+  - 文件所在位置及是否存在   - 绑定和解绑了多少按键   - 使用了多少模式以及定义了多少操作   - 生效中的设置及其各自来源   - 生效中的程序恢复（Program Resume）信任规则   - 加载过程中的错误和警告
 
 此命令仅负责加载文件，无法发现某些错误，例如绑定了本文件和客户端都不存在的操作，或解绑了尚未绑定的按键。这些取决于发起询问的客户端，需由 `rex keymap` 报告。
 
 该文件由当前的 `rex` 二进制文件加载，因此会按本版本 Rex 已知的函数和字段进行检查。运行不同版本的服务端可能会以不同方式解析它。`rex keymap` 会改为询问运行中的服务端。
 
 每条信任规则指定了一个 Rex 在重启后可以自行重新启动的命令。每条规则会显示其命令、受限的目录（如果有）、保留和丢弃的原命令参数数量，以及是否恢复未发送报告的程序。如果配置文件修改了规则的某一部分，该部分旁边会显示修改它的行号。未生效的规则列在最后，每条都附带将其排除的行号。
-
-每个区块插件会显示其名称、程序路径、是否已禁用，以及声明它的行号。其参数、环境变量和设置会被省略，因为它们可能包含敏感机密。此命令不会启动任何插件。存在错误的条目会伴随警告被排除，服务端会保持该插件原有状态。
 
 如果报告包含错误，退出状态码为 `1`。
 
@@ -1567,7 +1452,7 @@ Rex 为每个账户读取一个配置文件 `init.lua`。它通过 `rex.bind` �
 
 输出中包含一个 `generation`（代次）计数，记录此服务端读取该文件的次数（包括失败的读取）。客户端会将其与上次看到的代次比较，以判断自己的键位映射是否已过期。
 
-如果读取失败，服务端会保留上次成功读取时的按键绑定。服务端还会在后台启动、重启或停止文件中通过 `rex.plugin` 声明的区块插件，并在日志中说明变化。条目存在错误的插件会保持原有运行状态。此命令仅报告文件自身的问题；如需查找取决于客户端自身绑定的问题，请使用 `rex keymap`。
+如果读取失败，服务端会保留上次成功读取时的按键绑定。此命令仅报告文件自身的问题；如需查找取决于客户端自身绑定的问题，请使用 `rex keymap`。
 
 请在服务端本机上运行此命令。它使用服务端的本地套接字，远程调用者会被拒绝。
 
@@ -1583,11 +1468,7 @@ Rex 为每个账户读取一个配置文件 `init.lua`。它通过 `rex.bind` �
 
 不指定 `--request` 时，此命令不会发送自身的绑定或操作。此时输出仅包含配置文件的绑定，且引用操作的绑定不会对照任何客户端的操作列表进行校验。传入客户端自身的请求即可查看该客户端收到的键位映射。如果该请求设置了 `server_actions`，输出会列出客户端收到的相同操作。
 
-绑定按每个按键栈的顶部优先列出，这也是客户端尝试匹配的顺序。模式中的绑定会按配置文件中的写法列出（例如 `resize/left`），仅在客户端激活该模式时生效。存在模式时，绑定列表后会附带一个模式表格。
-
-带有区块类型的绑定仅在聚焦于该类型区块时生效。它优先于同一按键的其他任何绑定，因此这些绑定列在最前面。它们的按键是你实际键入的字符，因此 `G` 和 `g` 是不同的按键。不会列出区块的默认按键。
-
-如果任何问题属于错误，退出状态码为 `1`。
+绑定按每个按键栈的顶部优先列出，这也是客户端尝试匹配的顺序。模式中的绑定会按配置文件中的写法列出（例如 `resize/left`），仅在客户端激活该模式时生效。存在模式时，绑定列表后会附带一个模式表格。如果任何问题属于错误，退出状态码为 `1`。
 
 | 选项 | 说明 |
 | --- | --- |
@@ -1650,8 +1531,6 @@ rex keymap --json | jq '.bindings[] | select(.keys[0] == "cmd+d")'
 
 `FROM` 表示主机来自哪台服务端；当主节点就是本机时会省略该列。`SOURCE` 表示声明主机的 `init.lua` 行号；对于通过 `rex hosts` 添加的主机显示为 `"stored"`；对于尚未发送到主节点的主机显示为 `"held"`。
 
-已配对的服务端（通过 `rex pair` 添加的设备）会显示为 `"paired with this device"` 或 `"paired with another device"`。只有已与该服务端配对的设备才能使用它。列表下方还会显示本设备已配对但不在主机列表中的服务端。
-
 如果主节点暂时离线，列表会显示上次连上它时的主机，并说明距今多久。警告信息会输出到标准错误。
 
 | 选项 | 说明 |
@@ -1682,8 +1561,6 @@ rex keymap --json | jq '.bindings[] | select(.keys[0] == "cmd+d")'
 
 修改会发送到该主机所属的服务端（你的主节点或本机）。编辑在 `init.lua` 中声明的主机会存储一条替代该声明的记录；原配置文件中的那一行仍会保留，但不再起作用。
 
-如果 `--endpoint` 移除了已配对服务端的 `pair://` 端点，本设备会与该服务端解除配对，效果与 `rex hosts remove` 相同。
-
 如果该主机属于主节点且主节点暂时离线，修改会暂存在本机上，并在下次 `rex hosts` 连上主节点时发送。
 
 | 选项 | 说明 |
@@ -1699,10 +1576,6 @@ rex keymap --json | jq '.bindings[] | select(.keys[0] == "cmd+d")'
 从主机所属的服务端（你的主节点或本机）移除名为 `LABEL` 的主机（忽略大小写）。
 
 移除在 `init.lua` 中声明的主机会将其隐藏；原配置文件中的那一行仍会保留，但不再起作用。
-
-如果该主机是本设备已配对的服务端，本设备也会与其解除配对。在通过 `rex pair remove` 从服务端移除前，服务端仍会将本设备列为已配对。
-
-`LABEL` 也可以是不在主机列表中的已配对服务端的名称或 `pair://` 端点（如 `rex hosts` 所示），此时本设备会与其解除配对。
 
 如果该主机属于主节点且主节点暂时离线，移除操作会暂存在本机上，并在下次 `rex hosts` 连上主节点时发送。
 
@@ -1930,7 +1803,7 @@ skill 会安装到每个智能体的 skill 目录。部分智能体共用同一�
 
 | 选项 | 说明 |
 | --- | --- |
-| `--agent AGENT` | 仅使用 `AGENT`，可选 `claude`、`codex`、`opencode`、`pi` 或 `agy`（可重复指定）。 |
+| `--agent AGENT` | 仅使用 `AGENT`，可选 `claude`、`codex`、`opencode` 或 `pi`（可重复指定）。 |
 | `--project` | 配置当前仓库而非你的账户。 |
 | `--dry-run` | 报告将会进行的更改，但不实际修改任何内容。 |
 | `--force` | 替换非 Rex 安装的名为 `rex` 的 skill。 |
@@ -1947,106 +1820,16 @@ skill 会安装到每个智能体的 skill 目录。部分智能体共用同一�
 
 | 选项 | 说明 |
 | --- | --- |
-| `--agent AGENT` | 仅使用 `AGENT`，可选 `claude`、`codex`、`opencode`、`pi` 或 `agy`（可重复指定）。 |
+| `--agent AGENT` | 仅使用 `AGENT`，可选 `claude`、`codex`、`opencode` 或 `pi`（可重复指定）。 |
 | `--project` | 从当前仓库移除而非你的账户。 |
 | `--dry-run` | 报告将会进行的更改，但不实际修改任何内容。 |
 | `--json` | 以 JSON 格式打印结果。 |
 
-### `rex skill show [AREA]`
+### `rex skill show`
 
-打印 Rex 提供给智能体的 skill。
+打印 Rex 的 skill 提供给智能体的指南。
 
-已安装该 skill 的智能体已经知道如何阅读它。未安装它的智能体可以运行此命令阅读相同的 skill。
-
-不传领域时，打印目录（包含所有任务的规则，以及各领域及其覆盖的请求列表）。每个智能体都会阅读它。传入一个领域（如 `hosts`），仅打印该 skill 中对应的部分。可选领域包括 `run`、`blocks`、`clients`、`hosts`、`forward`、`files`、`api` 和 `events`。
-
-| 选项 | 说明 |
-| --- | --- |
-| `--full` <span class="row-tags"><span class="api-tag channel">[Snapshot](/linux/installation#channels)</span></span> | 打印完整的 skill：先打印目录，再打印每个领域。 |
-
-### `rex microphone`
-
-向服务端机器的麦克风发送音频。
-
-向服务端机器的麦克风 Rex Microphone 发送音频。
-
-会话的麦克风区块会将其所有者的音频播放到 Rex Microphone，机器上的任何程序都可以从中录音。`send` 会接管该区块，实时播放音频，然后交还该区块。
-
-音频格式为 16 kHz 单声道 16 位 PCM：可以是该格式的 WAV 文件，或通过 stdin 传入原始采样数据。
-
-```sh
-rex microphone status
-say -o hello.wav --data-format=LEI16@16000 'hello there'
-rex microphone send hello.wav
-rex microphone send --wait hello.wav
-sudo rex microphone install
-rex microphone access
-```
-
-### `rex microphone status`
-
-显示 Rex Microphone 是否就绪。
-
-| 选项 | 说明 |
-| --- | --- |
-| `-s, --session SESSION` | 使用会话 `SESSION`。 |
-
-### `rex microphone send FILE`
-
-将 WAV 文件（或使用 `-` 从 stdin 读取原始 PCM）播放到 Rex Microphone。
-
-| 选项 | 说明 |
-| --- | --- |
-| `-s, --session SESSION` | 使用会话 `SESSION`。 |
-| `--wait` | 等待有程序从 Rex Microphone 开始录音后再播放。 |
-
-### `rex microphone install`
-
-在这台 Mac 上安装 Rex Microphone 驱动（需要 `sudo`）
-
-将驱动从 Rex Server 的应用包复制到 `/Library/Audio/Plug-Ins/HAL` 并重启 Mac 的音频服务以加载它，这会让 Mac 的音频短暂中断。如果已安装了相同的驱动，则不执行任何操作。Rex for Mac 会通过你在“系统设置”中允许的 launch daemon 以 `root` 身份运行它。
-
-| 选项 | 说明 |
-| --- | --- |
-| `--from string` | 安装 `PATH` 处的驱动包，而不是 Rex Server 应用包中的那个。 |
-
-### `rex microphone access`
-
-请求 Rex Server 使用麦克风的权限
-
-当 Rex 终端中的程序首次录音时，macOS 会询问 Rex Server，程序会等待有人在 Mac 上应答。`access` 会改为立即请求并等待应答。请在 Mac 上运行它。它会打印 `granted` 或 `denied`，被拒绝时以状态码 `1` 退出。
-
-### `rex speaker`
-
-收听服务端机器扬声器上播放的声音。
-
-收听服务端机器的扬声器 Rex Speaker。
-
-会话的扬声器区块会将机器上程序播放到 Rex Speaker 的声音发送给其所有者（例如运行 Rex 的手机）。`record` 会接管该区块，将播放的声音保存为 WAV 文件，然后交还该区块。
-
-在 Linux 上，只有当所有者正在收听时 Rex Speaker 才会成为默认输出。在 macOS 上，请在程序的设置中或“系统设置” &gt; “声音”中选择 Rex Speaker 作为输出。
-
-```sh
-rex speaker status
-rex speaker record --duration 10s answer.wav
-```
-
-### `rex speaker status`
-
-显示 Rex Speaker 是否就绪。
-
-| 选项 | 说明 |
-| --- | --- |
-| `-s, --session SESSION` | 使用会话 `SESSION`。 |
-
-### `rex speaker record FILE`
-
-将 Rex Speaker 上播放的声音保存为 WAV 文件。
-
-| 选项 | 说明 |
-| --- | --- |
-| `--duration DURATION` | 录制时长 `DURATION`。默认为 `10s`。 |
-| `-s, --session SESSION` | 使用会话 `SESSION`。 |
+已安装该 skill 的智能体会通过 skill 阅读该指南。未安装它的智能体可以运行此命令阅读同一份指南。
 
 ### `rex version`
 
