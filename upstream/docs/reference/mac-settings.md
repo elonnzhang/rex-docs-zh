@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/mac-settings
 
 # Mac Settings
 
-This page lists every setting in Rex for Mac and where to find it.
+This page lists every setting in Rex for Mac 1.0.2 and where to find it.
 
 <div class="reference-page settings" hidden></div>
 
@@ -75,7 +75,7 @@ Manage the local server, compatibility, and diagnostics. In Settings > Server > 
 | Setting | Description |
 | --- | --- |
 | <span id="setting-rex-server-server-status" data-entry="Server status"></span>Server status | See whether the local server is running and for how long, with version and API details in its info popover. <span hidden>In Settings &gt; Server &gt; Rex Server.</span> <span hidden>health, running, stopped, preparing server, failed, error, source checkout, server details, server version, api revision, uptime, running time, how long, started, duration</span> |
-| <span id="setting-rex-server-compatibility" data-entry="Compatibility"></span>Compatibility | See when the server needs an update or a restart. <span hidden>In Settings &gt; Server &gt; Rex Server.</span> <span hidden>incompatible server, restart recommended, update `rex app`, restart server, upgrade server, newer server, available version, restart required, new features, apply settings, use bundled server, older app, backward compatible, a newer server is available, updating is optional, optional update, new API features are available, newer API features, unavailable features, server settings have changed, cannot connect to this server, this server requires a newer `rex app`, server and app are incompatible, reconnect, server compatibility, compatibility issue, pending changes, update server, restart using included server, restart from source</span> |
+| <span id="setting-rex-server-compatibility" data-entry="Compatibility"></span>Compatibility | When an update, compatibility issue, or pending settings change is detected, see the discrepancy and update or restart the server when appropriate. <span hidden>In Settings &gt; Server &gt; Rex Server.</span> <span hidden>incompatible server, restart recommended, update rex app, restart server, upgrade server, newer server, available version, restart required, new features, apply settings, use bundled server, older app, backward compatible, a newer server is available, updating is optional, optional update, new API features are available, newer API features, unavailable features, server settings have changed, cannot connect to this server, this server requires a newer rex app, server and app are incompatible, reconnect, server compatibility, pending changes, update server, restart using included server, restart from source</span> |
 
 ### Pair from Another Device
 
@@ -214,7 +214,7 @@ Choose whether closing a tab, pane, or session asks first, and how long until it
 
 | Setting | Description |
 | --- | --- |
-| <span id="setting-closing-confirm-before-closing" data-entry="Confirm before closing"></span>Confirm before closing | Choose Never, Automatic to ask while a program is working, waiting, or just finished, or Always. Applies to tabs, panes, and sessions. <span hidden>In Settings &gt; Interface &gt; Closing.</span> <span hidden>ask before closing, close confirmation, confirm close, confirmation, warn before closing, warning, prompt, are you sure, running program, busy, close pane, close session, never, automatic, always</span> |
+| <span id="setting-closing-confirm-before-closing" data-entry="Confirm before closing"></span>Confirm before closing <span class="row-tags"><span class="api-tag channel stable">New since 1.0.1</span></span> | Choose Never, Automatic to ask while a program is working, waiting, or just finished, or Always. Applies to tabs, panes, and sessions. <span hidden>In Settings &gt; Interface &gt; Closing.</span> <span hidden>ask before closing, close confirmation, confirm close, confirmation, warn before closing, warning, prompt, are you sure, running program, busy, close pane, close session, never, automatic, always</span> |
 | <span id="setting-closing-time-limit" data-entry="Time limit"></span>Time limit | Choose how long until a pane or tab cannot be brought back, or turn Undo Close off. <span hidden>In Settings &gt; Interface &gt; Closing.</span> <span hidden>undo close, reopen, restore, closed tab, closed pane, closed session, bring back, timeout, seconds, minutes, how long, close delay, keep running, accidental close, time limit</span> |
 
 ### Padding
@@ -424,7 +424,7 @@ Preview and adjust the terminal cursor shape, blinking, thickness, movement, and
 | <span id="setting-cursor-rounded-corners" data-entry="Rounded corners"></span>Rounded corners | Round the cursor's corners, like the macOS text cursor. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>round, rounded cursor, corner radius, capsule, pill, soft, insertion point, square</span> |
 | <span id="setting-cursor-smooth-movement" data-entry="Smooth movement"></span>Smooth movement | Glide the cursor between cells instead of jumping. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>animate, animation, glide, slide, smooth caret, motion, ease, cursor movement, jump</span> |
 | <span id="setting-cursor-force-style" data-entry="Force style"></span>Force style | Ignore program requests to change cursor shape. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>override, application, ignore, shape</span> |
-| <span id="setting-cursor-cursor-shaders" data-entry="Cursor shaders"></span>Cursor shaders | Choose a cursor shader. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>cursor trail, cursor effect, cursor animation, smear, glow, ghostty shader, custom-shader, shadertoy, on, off</span> |
+| <span id="setting-cursor-cursor-shaders" data-entry="Cursor shaders"></span>Cursor shaders | Turn cursor shaders on with a shader, or off with Off, in the Cursor shader menu. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>cursor trail, cursor effect, cursor animation, smear, glow, ghostty shader, custom-shader, shadertoy, on, off</span> |
 | <span id="setting-cursor-cursor-shader" data-entry="Cursor shader"></span>Cursor shader | Choose the trail drawn behind terminal cursors, such as Warp, Comet, or Blaze, or Off. <span hidden>In Settings &gt; Terminal &gt; Cursor.</span> <span hidden>shader, trail style, effect, warp, sweep, comet, blaze, tapered, rainbow, gradient, frozen, off, none</span> |
 
 ### Keyboard
@@ -472,7 +472,7 @@ Control whether terminal programs can read the clipboard or open links in other 
 | --- | --- |
 | <span id="setting-permissions-clipboard-read-access" data-entry="Clipboard read access"></span>Clipboard read access | Choose whether programs in the focused pane may read clipboard text. <span hidden>In Settings &gt; Terminal &gt; Permissions.</span> <span hidden>OSC 52, osc52, paste, Neovim, nvim, remote, permission, ask, allow, deny</span> |
 | <span id="setting-permissions-links-that-open-apps" data-entry="Links that open apps"></span>Links that open apps | Ask before, always, or never open links such as ssh:// that launch another app. <span hidden>In Settings &gt; Terminal &gt; Permissions.</span> <span hidden>ask, ask first, ask before opening, always open, never open, confirm, confirmation, prompt, allow, block, vscode, ssh, custom scheme, launch app, open app</span> |
-| <span id="setting-permissions-trusted-links" data-entry="Trusted links"></span>Trusted links | Review and remove links that always open without asking. <span hidden>In Settings &gt; Terminal &gt; Permissions.</span> <span hidden>always open, allowed links, allowlist, trusted apps, remembered, forget, remove, revoke, permissions</span> |
+| <span id="setting-permissions-trusted-links" data-entry="Trusted links"></span>Trusted links | Review and remove the links you chose to always open, once Always Open adds one. <span hidden>In Settings &gt; Terminal &gt; Permissions.</span> <span hidden>always open, allowed links, allowlist, trusted apps, remembered, forget, remove, revoke, permissions</span> |
 
 ### Integrated Path Browser
 

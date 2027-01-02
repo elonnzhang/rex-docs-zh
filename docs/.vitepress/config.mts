@@ -126,6 +126,8 @@ export default defineConfig({
           { text: 'Mac 设置参考', link: '/reference/mac-settings' },
           { text: 'iOS 动作列表', link: '/reference/ios-actions' },
           { text: 'iOS 设置参考', link: '/reference/ios-settings' },
+          { text: 'Windows 动作列表', link: '/reference/windows-actions' },
+          { text: 'Windows 设置参考', link: '/reference/windows-settings' },
           { text: 'Rex Lua API', link: '/reference/lua' },
           { text: '事件参考', link: '/reference/events' },
         ],

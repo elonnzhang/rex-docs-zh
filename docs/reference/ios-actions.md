@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/ios-actions
 
 # iOS 动作列表
 
-本页列出 Rex for iOS 命令面板中的所有动作。你可以使用动作名称通过 `rex do` 执行。
+本页列出 Rex for iOS 1.0.4 命令面板中的所有动作。你可以使用动作名称通过 `rex do` 执行。
 
 接受参数的动作会在其对应行中列出参数说明。调用 `rex do` 时以 `key=value` 键值对形式传入。
 
