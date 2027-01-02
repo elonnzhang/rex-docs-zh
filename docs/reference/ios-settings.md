@@ -5,7 +5,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/ios-settings
 
 # iOS 设置参考
 
-本页列出了 Rex for iOS 中的每一项设置及其所在位置。
+本页列出了 Rex for iOS 1.0.4 中的每一项设置及其所在位置。
 
 <div class="reference-page settings" hidden></div>
 
@@ -115,7 +115,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/ios-settings
 | --- | --- |
 | <span id="setting-developer-mode-network-diagnostics" data-entry="Network Diagnostics"></span>网络诊断 | 开启开发者模式后，在屏幕上浮动显示网络路径和主机连接状态，并记录内置 Tailscale 的运行日志。 <span hidden>In Settings &gt; Developer Mode. Needs Developer Mode.</span> <span hidden>debug, network, path, wi-fi, cellular, reconnect, overlay, tailscale log, sign in failed, 调试, 网络, 路径, 蜂窝网络, 重连, 浮层, 日志, 登录失败</span> |
 | <span id="setting-developer-mode-microphone" data-entry="Microphone"></span>麦克风 | 麦克风与扬声器 · 当程序请求时，自动将手机用作主机的麦克风。 <span hidden>In Settings &gt; Developer Mode. Needs Developer Mode.</span> <span hidden>microphone, mic, voice, dictation, claude, push to talk, audio, automatic, 麦克风, 语音, 听写, 按键说话, 音频, 自动</span> |
-| <span id="setting-developer-mode-speaker" data-entry="Speaker"></span>扬声器 | 麦克风与扬声器 · 为同时需要音频输出的语音程序启用扬声器。 <span hidden>In Settings &gt; Developer Mode. Needs Developer Mode.</span> <span hidden>speaker, sound, audio, playback, voice, output, `rex speaker`, 扬声器, 声音, 音频, 播放, 语音, 输出</span> |
+| <span id="setting-developer-mode-speaker" data-entry="Speaker"></span>扬声器 | 麦克风与扬声器 · 为同时需要音频输出的语音程序启用扬声器。 <span hidden>In Settings &gt; Developer Mode. Needs Developer Mode.</span> <span hidden>speaker, sound, audio, playback, voice, output, rex speaker, 扬声器, 声音, 音频, 播放, 语音, 输出</span> |
 | <span id="setting-developer-mode-suggest-recent-screenshots" data-entry="Suggest Recent Screenshots"></span>推荐最近的截图 | 实验性 · 开启开发者模式并打开输入栏时，提示你附加刚刚拍摄的截图。 <span hidden>In Settings &gt; Developer Mode. Needs Developer Mode.</span> <span hidden>screenshot, screen shot, capture, photos, photo library, attach, attachment, composer, image, suggestion, experimental, 截图, 截屏, 照片, 图库, 附加, 附件, 输入栏, 图片, 建议, 实验性</span> |
 
 ## 关于 {#about}
