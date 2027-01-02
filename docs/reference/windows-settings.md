@@ -38,7 +38,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 | 设置 | 说明 |
 | --- | --- |
 | <span id="setting-server-version-server-channel" data-entry="Server Channel"></span>服务端通道 | 内置（Bundled）：随 Rex 附带的服务端。Snapshot：前沿版本，每次更改都会生成新构建，因此可能存在不稳定情况。Preview：供测试人员使用的标记构建版本。Stable：面向所有用户的正式发布版本（暂不可用）。需要启用开发者模式。 <span hidden>In Settings &gt; Server &gt; Server Version.</span> |
-| <span id="setting-server-version-executable-path" data-entry="Executable Path"></span>可执行文件路径 | Rex 为本地服务端和 SSH 主机运行的 rex 可执行文件，例如 C:\Users\you\Applications\Rex\rex.exe。留空则使用随 Rex 附带的服务端。当策略仅允许程序从特定文件夹运行时使用此项。 <span hidden>In Settings &gt; Server &gt; Server Version.</span> <span hidden>rex.exe, executable, binary, path, server, ssh, policy, applocker, gpo, 可执行文件, 二进制文件, 路径, 服务端, 策略</span> |
+| <span id="setting-server-version-executable-path" data-entry="Executable Path"></span>可执行文件路径 | Rex 为本地服务端和 SSH 主机运行的 rex 可执行文件，例如 `C:\Users\you\Applications\Rex\rex.exe`。留空则使用随 Rex 附带的服务端。当策略仅允许程序从特定文件夹运行时使用此项。 <span hidden>In Settings &gt; Server &gt; Server Version.</span> <span hidden>rex.exe, executable, binary, path, server, ssh, policy, applocker, gpo, 可执行文件, 二进制文件, 路径, 服务端, 策略</span> |
 
 ## 通用 {#general}
 
@@ -90,7 +90,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 | 设置 | 说明 |
 | --- | --- |
 | <span id="setting-ssh-ssh-agent" data-entry="SSH agent"></span>SSH 代理 | ssh 查找 ssh:// 主机密钥的来源：Windows 代理或自定义代理的套接字。 <span hidden>In Settings &gt; Remote Hosts &gt; SSH.</span> <span hidden>ssh-agent, keys, identity, socket, pipe, 1password, bitwarden, pageant, keepassxc, 密钥, 身份, 套接字, 管道</span> |
-| <span id="setting-ssh-ssh-agent-socket" data-entry="SSH agent socket"></span>SSH 代理套接字 | 自定义代理的套接字或命名管道路径，例如 \\.\pipe\openssh-ssh-agent。当「SSH 代理」设为「自定义（Custom）」时使用。 <span hidden>In Settings &gt; Remote Hosts &gt; SSH.</span> <span hidden>ssh-agent, SSH_AUTH_SOCK, pipe, socket, 管道, 套接字</span> |
+| <span id="setting-ssh-ssh-agent-socket" data-entry="SSH agent socket"></span>SSH 代理套接字 | 自定义代理的套接字或命名管道路径，例如 `\\.\pipe\openssh-ssh-agent`。当「SSH 代理」设为「自定义（Custom）」时使用。 <span hidden>In Settings &gt; Remote Hosts &gt; SSH.</span> <span hidden>ssh-agent, SSH_AUTH_SOCK, pipe, socket, 管道, 套接字</span> |
 
 ## 界面 {#interface}
 
@@ -306,7 +306,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 | <span id="setting-typography-render-bold-and-italic" data-entry="Render bold and italic"></span>渲染粗体和斜体 | 绘制粗体和斜体文本、仅绘制其中一种，或两者都不绘制。 <span hidden>In Settings &gt; Terminal &gt; Typography.</span> <span hidden>font-style-bold, font-style-italic, disable bold, no bold, disable italic, no italic, upright, regular, bold, italic, 禁用粗体, 禁用斜体, 正体, 常规, 粗体, 斜体</span> |
 | <span id="setting-typography-force-bold-and-italic-styles" data-entry="Force bold and italic styles"></span>强制合成粗体和斜体 | 对不含原生样式的字体使用伪粗体和伪斜体渲染。 <span hidden>In Settings &gt; Terminal &gt; Typography.</span> <span hidden>font-synthetic-style, synthetic, synthesize, pseudo bold, fake bold, faux bold, fake italic, faux italic, oblique, missing bold, missing italic, pixel font, 合成样式, 伪粗体, 伪斜体, 倾斜, 缺失粗体, 缺失斜体, 像素字体</span> |
 
-### 颜色 {#colors}
+### 颜色 {#colors-1}
 
 位于「设置 > 终端 > 颜色（Settings > Terminal > Colors）」。
 
@@ -463,7 +463,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 
 ## 通知 {#notifications}
 
-### 通用 {#general}
+### 通用 {#general-1}
 
 位于「设置 > 通知 > 通用（Settings > Notifications > General）」。
 
@@ -518,7 +518,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 | <span id="setting-developer-enable-profiler" data-entry="Enable Profiler"></span>启用性能分析器 | 记录 Rex 绘制时的耗时。log.txt 中的慢帧日志随后会列出耗时最长的操作。 <span hidden>In Settings &gt; Developer. Needs Developer Mode.</span> <span hidden>performance, slow, frame, timing, log, 性能, 慢, 帧, 计时, 日志</span> |
 | <span id="setting-developer-editor-command" data-entry="Editor Command"></span>编辑器命令 | 用于从开发工具打开源代码的命令，例如 subl 或 code `-g`。`{file}` 和 `{line}` 会被替换为文件路径和行号，否则会在末尾追加 file:line。留空则使用默认应用打开文件。 <span hidden>In Settings &gt; Developer. Needs Developer Mode.</span> |
 
-### 渲染 {#rendering}
+### 渲染 {#rendering-1}
 
 位于「设置 > 开发者 > 渲染（Settings > Developer > Rendering）」。
 
@@ -554,7 +554,7 @@ canonical_url: https://www.superlogical.com/rex/docs/reference/windows-settings
 | <span id="setting-tuning-pane-spacing" data-entry="Pane Spacing"></span>窗格间距 | 当窗格样式设为「舒适（Comfortable）」时，设置窗格周围及窗格之间的间距。 <span hidden>In Settings &gt; Developer &gt; Tuning. Needs Developer Mode.</span> |
 | <span id="setting-tuning-pane-radius" data-entry="Pane Radius"></span>窗格圆角 | 当窗格样式设为「舒适（Comfortable）」时，设置窗格边角的圆润程度。 <span hidden>In Settings &gt; Developer &gt; Tuning. Needs Developer Mode.</span> |
 
-### 服务端 {#server}
+### 服务端 {#server-1}
 
 位于「设置 > 开发者 > 服务端（Settings > Developer > Server）」。
 
